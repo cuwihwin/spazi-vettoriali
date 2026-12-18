@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spazi vettoriali</title>
+<meta name="claude:search" content="Strumento interattivo a schede sugli spazi vettoriali: una scheda di teoria (definizione, combinazioni lineari, generatori, basi, prodotto scalare, norma, Gram–Schmidt, basi ortonormali) e schede pratiche su R², R³, R, polinomi, funzioni periodiche e successioni ℓ². Ogni scheda ha le stesse tre viste: operazioni, norma e prodotto scalare, base. Si trascinano le frecce o si scrivono le coordinate, e le formule sono in LaTeX.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f2,#0f141a);--panel:light-dark(#ffffff,#161d25);--ink:light-dark(#16202a,#e6ebef);--mut:light-dark(#5b6670,#9ba7b2);--line:light-dark(#dcdfe1,#2a333d);--grid:light-dark(#ecedec,#1d252e);--head:light-dark(#14212d,#0a0f14);
+--u:light-dark(#d03a2c,#ff7366);--v:light-dark(#1f62c4,#6ea8ff);--w:light-dark(#7433c0,#bd8fff);--b1:light-dark(#cf7300,#ffb547);--b2:light-dark(#05849a,#42cfe0);--b3:light-dark(#bf2279,#ff6cb9);--ok:light-dark(#127647,#58d696);--bad:light-dark(#c4311d,#ff7d6a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.cu{color:var(--u)}.cv{color:var(--v)}.cw{color:var(--w)}.c1{color:var(--b1)}.c2{color:var(--b2)}.c3{color:var(--b3)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--w);outline-offset:2px}
+.katex{font-size:1.06em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--head);color:#eef2f5;padding:26px 20px 0}
+header .in{max-width:1400px;margin:0 auto}
+header h1{font:600 44px/1.05 "STIX Two Text",serif;margin:0 0 6px}
+header p{margin:0;color:#b8c3cc;max-width:70ch}
+header .key{display:inline-block;margin-top:12px;color:#fff;background:rgba(255,255,255,.07);border-radius:8px;padding:6px 12px}
+header .key small{color:#b8c3cc;font-size:14px;margin-left:8px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:18px;scrollbar-width:thin}
+nav button{flex:none;background:none;border:0;border-radius:10px 10px 0 0;padding:11px 16px;color:#c9d3db;cursor:pointer;font-weight:500;min-height:44px}
+nav button:hover{background:rgba(255,255,255,.07)}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:600}
+</style>
+<header><div class="in">
+<h1>Spazi vettoriali</h1>
+<p>La definizione di spazio vettoriale è sufficientemente astratta da produrre mondi molto diversi.</p>
+<nav aria-label="Schede">
+<button data-tab="teo">Teoria</button><button data-tab="r2">ℝ²</button><button data-tab="r3">ℝ³</button><button data-tab="r1">ℝ</button><button data-tab="pol">Polinomi</button><button data-tab="fou">Funzioni periodiche</button><button data-tab="l2">Successioni ℓ²</button><button data-tab="sum">Riepilogo</button>
+</nav>
+</div></header>
+
+<style>
+main{max-width:1400px;margin:0 auto;padding:20px 20px 60px}
+.th{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:14px}
+.th h2{font:600 32px/1.1 "STIX Two Text",serif;margin:0}
+.th p{margin:4px 0 0;color:var(--mut);max-width:72ch}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 14px;cursor:pointer;min-height:40px;font-weight:500;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;align-items:start}
+@media(max-width:960px){.work{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stage canvas{display:block;width:100%;height:min(70vh,620px);min-height:380px;touch-action:none}
+.hint{font-size:13px;color:var(--mut);padding:7px 14px;border-top:1px solid var(--line)}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+aside h3{font-size:13.5px;margin:16px 0 6px;font-weight:600;color:var(--mut);border-bottom:1px solid var(--line);padding-bottom:4px}
+aside>div>h3:first-child,aside>h3:first-child{margin-top:0}
+aside p{margin:6px 0}
+.eq{margin:5px 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.sl label{display:grid;grid-template-columns:2.4em minmax(0,1fr) 3.4em;align-items:center;gap:8px;min-height:34px}
+.sl output{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.sl input{width:100%;accent-color:var(--w)}
+.vec{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0}
+.vec .vl{min-width:2.4em}
+.vec input{width:4.3em;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font-size:16px;text-align:right;font-variant-numeric:tabular-nums;min-height:36px}
+.vec .pz{font:22px "STIX Two Text",serif;color:var(--mut)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.btns button{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:6px 11px;cursor:pointer;min-height:38px;font-size:14px}
+.btns button:hover{border-color:var(--mut)}
+.btns button.pr{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px;min-height:40px;font-size:16px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row2 label{font-size:13px;color:var(--mut)}
+.chk{list-style:none;padding:0;margin:8px 0}
+.chk li{display:flex;gap:8px;align-items:baseline;font-size:15px;padding:2px 0}
+.chk b{width:1.2em;flex:none}
+.chk .y b{color:var(--ok)}.chk .n b{color:var(--bad)}
+.verd{font-weight:600;margin:6px 0 2px;padding:6px 10px;border-radius:8px;background:var(--bg);border-left:4px solid var(--mut)}
+.verd.y{border-color:var(--ok)}.verd.m{border-color:var(--b1)}.verd.n{border-color:var(--bad)}
+.ok{color:var(--ok);font-size:15px}.ko{color:var(--bad);font-size:15px}
+.badge{display:inline-block;background:var(--ok);color:var(--panel);border-radius:6px;padding:2px 8px;font-size:14px;font-weight:600}
+.cb{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
+.cb input{width:20px;height:20px;accent-color:var(--w)}
+table.gm{border-collapse:collapse;font-size:12.5px;margin:6px 0;font-variant-numeric:tabular-nums}
+table.gm td,table.gm th{border:1px solid var(--line);padding:3px 6px;text-align:center}
+table.gm th{color:var(--mut);font-weight:400}
+table.gm td.d{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+table.gm td.x{background:color-mix(in srgb,var(--bad) 20%,transparent)}
+table.gm td[data-i]{cursor:pointer}
+table.gm td[data-i]:hover{outline:2px solid var(--w)}
+.bar{height:10px;border-radius:5px;background:var(--grid);overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%;background:var(--w)}
+.box{background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:12px}
+.small{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}
+.pol-in{}#t-pol .vec input{width:3.5em}
+a.tl{color:var(--w)}
+.polbox{position:absolute;font-size:14px;line-height:1.9;pointer-events:none}
+.polbox div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<main>
+
+<style>
+.theory{padding:24px 30px 30px;font-size:16.5px}
+.theory h3{font:600 23px/1.2 "STIX Two Text",serif;margin:26px 0 8px}
+.theory h3:first-child{margin-top:0}
+.theory p{margin:8px 0;max-width:78ch}
+.def{border-left:4px solid var(--w);background:var(--bg);border-radius:0 10px 10px 0;padding:10px 16px;margin:10px 0}
+.def b{color:var(--w)}
+.ax{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;margin:8px 0}
+@media(max-width:700px){.ax{grid-template-columns:minmax(0,1fr)}}
+.disp{overflow-x:auto;margin:8px 0}
+.theory a{color:var(--w)}
+</style>
+<section class="tab" id="t-teo" hidden>
+<div class="th"><div><h2>Teoria</h2><p>Le definizioni generali. Le altre schede mostrano le stesse idee in spazi concreti, con le stesse tre viste.</p></div>
+<div class="seg" data-k="teo.view"><button data-v="ops">Operazioni</button><button data-v="norm">Norma e prodotto scalare</button><button data-v="base">Base</button></div></div>
+<div class="work">
+<div class="stage theory">
+<div data-show="teo.view=ops">
+<h3>Spazio vettoriale</h3>
+<div class="def">Un insieme <span class="tx">V</span> è uno <b>spazio vettoriale</b> reale se sono definite una <b>somma</b> <span class="tx">u+v\in V</span> e un <b>prodotto per scalare</b> <span class="tx">a\,u\in V</span> (con <span class="tx">a\in\mathbb R</span>) tali che, per ogni <span class="tx">u,v,w\in V</span> e <span class="tx">a,b\in\mathbb R</span>:
+<div class="ax">
+<span class="tx">u+v=v+u</span><span class="tx">(u+v)+w=u+(v+w)</span>
+<span class="tx">\exists\,0\in V:\ u+0=u</span><span class="tx">\exists\,{-u}\in V:\ u+(-u)=0</span>
+<span class="tx">a(u+v)=au+av</span><span class="tx">(a+b)u=au+bu</span>
+<span class="tx">a(bu)=(ab)u</span><span class="tx">1\cdot u=u</span>
+</div></div>
+<p>Gli elementi di <span class="tx">V</span> si chiamano vettori, qualunque cosa siano: frecce, numeri, polinomi, funzioni, successioni.</p>
+<h3>Combinazione lineare</h3>
+<p>Dati i vettori <span class="tx">v_1,\dots,v_n</span> e gli scalari <span class="tx">a_1,\dots,a_n</span>, il vettore</p>
+<div class="disp tx d">a_1v_1+a_2v_2+\dots+a_nv_n</div>
+<p>è una loro combinazione lineare. Per gli assiomi appartiene ancora a <span class="tx">V</span>.</p>
+<h3>Generatori</h3>
+<p>L'insieme di tutte le combinazioni lineari di <span class="tx">v_1,\dots,v_n</span> è il <b>sottospazio generato</b>:</p>
+<div class="disp tx d">\operatorname{span}\{v_1,\dots,v_n\}=\{a_1v_1+\dots+a_nv_n:\ a_i\in\mathbb R\}</div>
+<p>Se coincide con tutto <span class="tx">V</span>, i vettori sono <b>generatori</b> di <span class="tx">V</span>.</p>
+<h3>Indipendenza lineare</h3>
+<p>I vettori <span class="tx">v_1,\dots,v_n</span> sono <b>linearmente indipendenti</b> se l'unica combinazione che dà il vettore nullo è quella con tutti i coefficienti nulli:</p>
+<div class="disp tx d">a_1v_1+\dots+a_nv_n=0\ \Longrightarrow\ a_1=\dots=a_n=0</div>
+<p>Altrimenti sono dipendenti, e almeno uno di loro è combinazione lineare degli altri.</p>
+</div>
+<div data-show="teo.view=norm">
+<h3>Prodotto scalare</h3>
+<div class="def">Un <b>prodotto scalare</b> su <span class="tx">V</span> è una funzione <span class="tx">\ip{\cdot}{\cdot}:V\times V\to\mathbb R</span> che è
+<div class="ax" style="grid-template-columns:minmax(0,1fr)">
+<span>simmetrica: <span class="tx">\ip{u}{v}=\ip{v}{u}</span></span>
+<span>lineare: <span class="tx">\ip{au+bv}{w}=a\ip{u}{w}+b\ip{v}{w}</span></span>
+<span>definita positiva: <span class="tx">\ip{v}{v}\ge 0</span>, e <span class="tx">\ip{v}{v}=0\iff v=0</span></span>
+</div></div>
+<p>In <span class="tx">\mathbb R^n</span> si scrive anche <span class="tx">u\cdot v=u_1v_1+\dots+u_nv_n</span>. Lo stesso spazio può avere prodotti scalari diversi.</p>
+<h3>Norma</h3>
+<div class="disp tx d">\nm{v}=\sqrt{\ip{v}{v}}</div>
+<p>È la lunghezza del vettore. Vale <span class="tx">\nm{v}=0\iff v=0</span>, <span class="tx">\nm{av}=|a|\,\nm{v}</span> e la disuguaglianza triangolare <span class="tx">\nm{u+v}\le\nm{u}+\nm{v}</span>. Un vettore con norma 1 si dice <b>unitario</b>; normalizzare vuol dire dividere per la norma: <span class="tx">v/\nm{v}</span>.</p>
+<h3>Angolo</h3>
+<p>Per la disuguaglianza di Cauchy–Schwarz <span class="tx">|\ip{u}{v}|\le\nm{u}\,\nm{v}</span>, quindi ha senso definire l'angolo fra due vettori non nulli:</p>
+<div class="disp tx d">\cos\theta=\frac{\ip{u}{v}}{\nm{u}\,\nm{v}}</div>
+<h3>Ortogonalità e proiezione</h3>
+<p><span class="tx">u</span> e <span class="tx">v</span> sono <b>ortogonali</b> se <span class="tx">\ip{u}{v}=0</span>. In questo caso vale il teorema di Pitagora <span class="tx">\nm{u+v}^2=\nm{u}^2+\nm{v}^2</span>.</p>
+<p>La componente di <span class="tx">v</span> lungo <span class="tx">u</span> e il vettore proiezione sono</p>
+<div class="disp tx d">\frac{\ip{u}{v}}{\nm{u}},\qquad \operatorname{proj}_u v=\frac{\ip{u}{v}}{\ip{u}{u}}\,u</div>
+<p>e <span class="tx">v-\operatorname{proj}_u v</span> è ortogonale a <span class="tx">u</span>.</p>
+<h3 id="energia">Energia di un segnale</h3>
+<p>Pensa a un segnale <span class="tx">f(t)</span> come a una tensione applicata a una resistenza di <span class="tx">1\,\Omega</span>. La potenza dissipata in ogni istante è <span class="tx">f(t)^2</span> e l'<b>energia</b> è la sua somma nel tempo:</p>
+<div class="disp tx d">E=\int f(t)^2\,dt\qquad\text{(segnale continuo)},\qquad E=\sum_n x_n^2\qquad\text{(segnale campionato)}</div>
+<p>Il quadrato conta allo stesso modo le parti positive e quelle negative, e pesa di più i valori grandi. Un segnale periodico ha energia infinita su tutto il tempo, quindi si guarda l'energia di un periodo, <span class="tx">E=\int_{-\pi}^{\pi}f(x)^2\,dx</span>, oppure la <b>potenza media</b> <span class="tx">P=E/2\pi</span>.</p>
+<div class="def"><b>Energia finita</b> vuol dire che questa quantità è un numero e non <span class="tx">+\infty</span>. Nelle schede è proprio il quadrato della norma:
+<div class="disp tx d">\nm{f}^2=\frac1\pi\int_{-\pi}^{\pi}f(x)^2\,dx=\frac{E}{\pi}=2P,\qquad\nm{x}^2=\sum_n x_n^2=E</div></div>
+<p>Perché serve:</p>
+<p>• se l'energia è infinita la norma non esiste, e nemmeno il prodotto scalare;<br>• due segnali con energia finita hanno somma con energia finita, perché <span class="tx">(f+g)^2\le 2f^2+2g^2</span>: l'insieme è chiuso rispetto alla somma, quindi è uno spazio vettoriale;<br>• per Cauchy–Schwarz il prodotto scalare <span class="tx">\int fg</span> o <span class="tx">\sum x_ny_n</span> è sempre finito.</p>
+<p>Avere termini che tendono a 0, o un integrale <span class="tx">\int|f|</span> finito, non basta: <span class="tx">1/\sqrt{n}</span> tende a 0 ma <span class="tx">\sum 1/n=\infty</span>; <span class="tx">1/\sqrt{|x|}</span> ha <span class="tx">\int_{-\pi}^{\pi}1/\sqrt{|x|}\,dx</span> finito ma <span class="tx">\int_{-\pi}^{\pi}1/|x|\,dx=\infty</span>. Entrambi hanno energia infinita.</p>
+<p>Con una base ortonormale l'energia si divide fra le componenti (Parseval): <span class="tx">\nm{f}^2=\sum_k c_k^2</span>. Ogni armonica porta la sua parte di energia.</p>
+</div>
+<div data-show="teo.view=base">
+<h3>Base e dimensione</h3>
+<div class="def">Una <b>base</b> di <span class="tx">V</span> è un insieme di vettori <b>linearmente indipendenti</b> che <b>generano</b> <span class="tx">V</span>.</div>
+<p>Ogni vettore si scrive allora in modo unico come <span class="tx">w=c_1e_1+\dots+c_ne_n</span>; i numeri <span class="tx">c_i</span> sono le sue <b>coordinate</b>. Tutte le basi hanno lo stesso numero di elementi: è la <b>dimensione</b> di <span class="tx">V</span>.</p>
+<h3>Base ortonormale</h3>
+<div class="def">Una base è <b>ortonormale</b> se i suoi vettori hanno norma 1 e sono ortogonali a due a due:
+<div class="disp tx d">\ip{e_i}{e_j}=\begin{cases}1 & i=j\\ 0 & i\ne j\end{cases}</div></div>
+<p>La tabella dei prodotti scalari <span class="tx">\ip{e_i}{e_j}</span> (matrice di Gram) è allora la matrice identità.</p>
+<h3>Coordinate e proiezioni</h3>
+<p>Se la base è ortonormale, facendo il prodotto scalare di <span class="tx">w=\sum_i c_ie_i</span> con <span class="tx">e_j</span> sopravvive solo il termine <span class="tx">i=j</span>:</p>
+<div class="disp tx d">c_j=\ip{w}{e_j},\qquad w=\sum_i \ip{w}{e_i}\,e_i,\qquad \nm{w}^2=\sum_i \ip{w}{e_i}^2</div>
+<p>Le coordinate si trovano con un prodotto scalare, senza risolvere sistemi. L'ultima uguaglianza è Pitagora (identità di Parseval). Troncare la somma ai primi termini dà la migliore approssimazione possibile con quegli elementi.</p>
+<h3>Gram–Schmidt</h3>
+<p>Da vettori indipendenti <span class="tx">v_1,v_2,\dots</span> si costruisce una base ortonormale dello stesso sottospazio: a ogni passo si toglie la proiezione sugli elementi già costruiti e si normalizza.</p>
+<div class="disp tx d">\tilde e_k=v_k-\sum_{j&lt;k}\ip{v_k}{e_j}\,e_j,\qquad e_k=\frac{\tilde e_k}{\nm{\tilde e_k}}</div>
+<h3>Dimensione infinita</h3>
+<p>Se nessun insieme finito genera <span class="tx">V</span>, la dimensione è infinita. Ci sono due modi in cui una famiglia infinita <span class="tx">e_1,e_2,\dots</span> può "generare":</p>
+<p>• con combinazioni <b>finite</b>, come <span class="tx">1,x,x^2,\dots</span> per i polinomi;<br>• come <b>limite</b> di somme parziali, come per Fourier e ℓ²:</p>
+<div class="disp tx d">\Big\lVert w-\sum_{i=1}^{N}\ip{w}{e_i}\,e_i\Big\rVert\xrightarrow[N\to\infty]{}0</div>
+</div>
+</div>
+<aside>
+<div data-show="teo.view=norm|base"><h3>Prodotto scalare usato</h3><p>Un prodotto scalare qualsiasi: <span class="tx">\ip{u}{v}</span>.</p></div>
+<div data-show="teo.view=ops|norm"><h3>Vettori</h3><p><span class="tx">\cu{u},\ \cv{v}\in V</span></p></div>
+<div data-show="teo.view=ops"><h3>Scalari</h3><p><span class="tx">a,\ b\in\mathbb R</span></p>
+<h3>Combinazione lineare</h3><p><span class="tx">a\cu{u}+b\cv{v}=\cw{w}\in V</span></p>
+<h3>Nelle schede</h3><p class="small">Un vettore è una freccia in <a href="#r2">ℝ²</a> e <a href="#r3">ℝ³</a>, un numero in <a href="#r1">ℝ</a>, un <a href="#pol">polinomio</a>, una <a href="#fou">funzione periodica</a>, una <a href="#l2">successione</a>.</p></div>
+<div data-show="teo.view=norm"><h3>Norma</h3><p><span class="tx">\nm{\cu u}=\sqrt{\ip{\cu u}{\cu u}}</span></p>
+<h3>Prodotto scalare</h3><p><span class="tx">\ip{\cu u}{\cv v}</span></p>
+<h3>Angolo e proiezione</h3><p><span class="tx">\cos\theta=\dfrac{\ip{\cu u}{\cv v}}{\nm{\cu u}\,\nm{\cv v}},\qquad \dfrac{\ip{\cu u}{\cv v}}{\nm{\cu u}}</span></p></div>
+<div data-show="teo.view=base"><h3>Base</h3><p><span class="tx">\{\ca{e_1},\ca{e_2},\dots\}</span> e un vettore <span class="tx">\cw w</span> da scomporre.</p>
+<h3>Verifica</h3><ul class="chk"><li class="y"><b>✓</b><span><span class="tx">\nm{e_i}=1</span> per ogni <span class="tx">i</span></span></li><li class="y"><b>✓</b><span><span class="tx">\ip{e_i}{e_j}=0</span> per <span class="tx">i\ne j</span></span></li><li class="y"><b>✓</b><span>generano <span class="tx">V</span></span></li></ul>
+<h3>Coordinate di w</h3><p><span class="tx">\cw w=\sum_i c_i\,e_i</span>, con <span class="tx">c_i=\ip{\cw w}{e_i}</span> se la base è ortonormale.</p></div>
+</aside>
+</div>
+</section>
+
+<section class="tab" id="t-r2" hidden>
+<div class="th"><div><h2>ℝ²: le frecce del piano</h2><p>Un vettore è una freccia che parte dall'origine, oppure la coppia di numeri <span class="tx">(u_1;\,u_2)</span> che individua la sua punta.</p></div>
+<div class="seg" data-k="r2.view"><button data-v="ops">Operazioni</button><button data-v="norm">Norma e prodotto scalare</button><button data-v="base">Base</button></div></div>
+<div class="work">
+<div class="stage"><canvas id="cv-r2" class="dr"></canvas><div class="hint">Trascina le punte cerchiate o scrivi le coordinate nel pannello</div></div>
+<aside>
+<div data-show="r2.view=norm|base"><h3>Prodotto scalare usato</h3><div class="eq tx">\ip{u}{v}=u_1v_1+u_2v_2</div></div>
+<div data-show="r2.view=ops|norm"><h3>Vettori</h3><div class="vec" data-k="r2.u" data-l="u" data-c="u"></div><div class="vec" data-k="r2.v" data-l="v" data-c="v"></div></div>
+<div data-show="r2.view=ops"><h3>Scalari</h3>
+<div class="sl" data-k="r2.a" data-min="-3" data-max="3" data-step="0.1" data-l="a"></div>
+<div class="sl" data-k="r2.b" data-min="-3" data-max="3" data-step="0.1" data-l="b"></div>
+<div id="o-r2-ops"></div></div>
+<div data-show="r2.view=norm"><div id="o-r2-norm"></div></div>
+<div data-show="r2.view=base"><h3>Base</h3>
+<div class="btns"><button data-act="r2:can">Canonica</button><button data-act="r2:rot">Ruotata</button><button data-act="r2:obl">Obliqua</button><button data-act="r2:nn">Non normalizzata</button><button data-act="r2:dip">Dipendente</button></div>
+<div class="btns"><button class="pr" data-act="r2:nrm">Normalizza</button><button class="pr" data-act="r2:gs">Gram–Schmidt</button></div>
+<div class="vec" data-k="r2.e1" data-l="e_1" data-c="b1"></div><div class="vec" data-k="r2.e2" data-l="e_2" data-c="b2"></div><div class="vec" data-k="r2.w" data-l="w" data-c="w"></div>
+<div id="o-r2-base"></div></div>
+</aside></div>
+</section>
+
+<section class="tab" id="t-r3" hidden>
+<div class="th"><div><h2>ℝ³: le frecce dello spazio</h2><p>Un vettore è una freccia dello spazio, oppure la terna <span class="tx">(u_1;\,u_2;\,u_3)</span> che individua la sua punta.</p></div>
+<div class="seg" data-k="r3.view"><button data-v="ops">Operazioni</button><button data-v="norm">Norma e prodotto scalare</button><button data-v="base">Base</button></div></div>
+<div class="work">
+<div class="stage"><canvas id="cv-r3" class="dr" data-rot="1"></canvas><div class="hint">Trascina le punte cerchiate per spostare i vettori, lo sfondo per ruotare; rotella per lo zoom</div></div>
+<aside>
+<div data-show="r3.view=norm|base"><h3>Prodotto scalare usato</h3><div class="eq tx">\ip{u}{v}=u_1v_1+u_2v_2+u_3v_3</div></div>
+<div data-show="r3.view=ops|norm"><h3>Vettori</h3><div class="vec" data-k="r3.u" data-l="u" data-c="u"></div><div class="vec" data-k="r3.v" data-l="v" data-c="v"></div></div>
+<div data-show="r3.view=ops"><h3>Scalari</h3>
+<div class="sl" data-k="r3.a" data-min="-3" data-max="3" data-step="0.1" data-l="a"></div>
+<div class="sl" data-k="r3.b" data-min="-3" data-max="3" data-step="0.1" data-l="b"></div>
+<div id="o-r3-ops"></div>
+<h3>Indipendenza</h3>
+<label class="cb"><input type="checkbox" data-k="r3.span"> Mostra tutte le combinazioni di u e v</label>
+<p class="small">Cambiando a e b la punta viola si muove, ma resta sempre sul piano velato: due vettori generano al massimo un piano. Per raggiungere ogni punto di ℝ³ ne servono tre indipendenti, ed è per questo che la dimensione è 3.</p>
+<div id="o-r3-ind"></div></div>
+<div data-show="r3.view=norm"><div id="o-r3-norm"></div></div>
+<div data-show="r3.view=base"><h3>Base</h3>
+<div class="btns"><button data-act="r3:can">Canonica</button><button data-act="r3:rot">Ruotata</button><button data-act="r3:obl">Obliqua</button><button data-act="r3:nn">Non normalizzata</button><button data-act="r3:dip">Dipendente</button></div>
+<div class="btns"><button class="pr" data-act="r3:nrm">Normalizza</button><button class="pr" data-act="r3:gs">Gram–Schmidt</button></div>
+<div class="vec" data-k="r3.e1" data-l="e_1" data-c="b1"></div><div class="vec" data-k="r3.e2" data-l="e_2" data-c="b2"></div><div class="vec" data-k="r3.e3" data-l="e_3" data-c="b3"></div><div class="vec" data-k="r3.w" data-l="w" data-c="w"></div>
+<div id="o-r3-base"></div></div>
+</aside></div>
+</section>
+
+<section class="tab" id="t-r1" hidden>
+<div class="th"><div><h2>ℝ: anche i numeri sono vettori</h2><p>Un vettore è un numero reale <span class="tx">u</span>, cioè una freccia sulla retta che parte da 0.</p></div>
+<div class="seg" data-k="r1.view"><button data-v="ops">Operazioni</button><button data-v="norm">Norma e prodotto scalare</button><button data-v="base">Base</button></div></div>
+<div class="work">
+<div class="stage"><canvas id="cv-r1" class="dr"></canvas><div class="hint">Trascina le punte cerchiate o scrivi i valori nel pannello</div></div>
+<aside>
+<div data-show="r1.view=norm|base"><h3>Prodotto scalare usato</h3><div class="eq tx">\ip{u}{v}=u\,v</div></div>
+<div data-show="r1.view=ops|norm"><h3>Vettori</h3><div class="vec" data-k="r1.u" data-l="u" data-c="u"></div><div class="vec" data-k="r1.v" data-l="v" data-c="v"></div></div>
+<div data-show="r1.view=ops"><h3>Scalari</h3>
+<div class="sl" data-k="r1.a" data-min="-3" data-max="3" data-step="0.1" data-l="a"></div>
+<div class="sl" data-k="r1.b" data-min="-3" data-max="3" data-step="0.1" data-l="b"></div>
+<div id="o-r1-ops"></div></div>
+<div data-show="r1.view=norm"><div id="o-r1-norm"></div></div>
+<div data-show="r1.view=base"><h3>Base</h3>
+<div class="btns"><button data-act="r1:1">e = 1</button><button data-act="r1:m1">e = −1</button><button data-act="r1:2">e = 2</button></div>
+<div class="btns"><button class="pr" data-act="r1:nrm">Normalizza</button></div>
+<div class="vec" data-k="r1.e" data-l="e" data-c="b1"></div><div class="vec" data-k="r1.w" data-l="w" data-c="w"></div>
+<div id="o-r1-base"></div></div>
+</aside></div>
+</section>
+
+<section class="tab" id="t-pol" hidden>
+<div class="th"><div><h2>Polinomi</h2><p>Un vettore è un polinomio <span class="tx">p(x)=p_0+p_1x+\dots+p_5x^5</span> (qui al massimo di grado 5), cioè la colonna dei suoi coefficienti.</p></div>
+<div class="seg" data-k="pol.view"><button data-v="ops">Operazioni</button><button data-v="norm">Norma e prodotto scalare</button><button data-v="base">Base</button></div></div>
+<div class="work">
+<div class="stage"><canvas id="cv-pol" class="dr"></canvas><div class="polbox" id="polbox"></div><div class="hint" data-show="pol.view=ops|norm">Trascina le barre dei coefficienti o scrivili nel pannello</div></div>
+<aside>
+<div data-show="pol.view=norm|base"><h3>Prodotto scalare usato</h3>
+<div class="seg" data-k="pol.prod"><button data-v="coef">Sui coefficienti</button><button data-v="int">Integrale su [−1, 1]</button></div>
+<div class="eq tx" data-show="pol.prod=coef">\ip{p}{q}=p_0q_0+p_1q_1+\dots+p_5q_5</div>
+<div class="eq tx" data-show="pol.prod=int">\ip{p}{q}=\int_{-1}^{1}p(x)\,q(x)\,dx</div></div>
+<div data-show="pol.view=ops|norm"><h3>Vettori</h3>
+<div class="btns"><button data-act="pol:ex1">p = 1, q = x²</button><button data-act="pol:ex2">p = x, q = x²</button><button data-act="pol:ex3">p = x, q = x³</button><button data-act="pol:ex0">Iniziali</button></div>
+<p class="small" style="margin:2px 0">Coefficienti di <span class="tx">1,x,x^2,\dots,x^5</span>:</p>
+<div class="vec" data-k="pol.p" data-l="p" data-c="u"></div><div class="vec" data-k="pol.q" data-l="q" data-c="v"></div></div>
+<div data-show="pol.view=ops"><h3>Scalari</h3>
+<div class="sl" data-k="pol.a" data-min="-3" data-max="3" data-step="0.1" data-l="a"></div>
+<div class="sl" data-k="pol.b" data-min="-3" data-max="3" data-step="0.1" data-l="b"></div>
+<div id="o-pol-ops"></div></div>
+<div data-show="pol.view=norm"><div id="o-pol-norm"></div></div>
+<div data-show="pol.view=base"><h3>Base</h3>
+<div class="btns"><button data-act="pol:mono">Monomi</button></div>
+<div class="btns"><button class="pr" data-act="pol:nrm">Normalizza</button><button class="pr" data-act="pol:gs">Gram–Schmidt</button></div>
+<div class="vec" data-k="pol.p" data-l="p" data-c="w"></div>
+<div id="o-pol-base"></div>
+<h3>Approssimazione</h3>
+<div class="sl" data-k="pol.n" data-min="0" data-max="5" data-step="1" data-l="n"></div>
+<div id="o-pol-app"></div>
+<h3>Dimensione</h3>
+<div class="sl" data-k="pol.m" data-min="1" data-max="12" data-step="1" data-l="m"></div>
+<div id="o-pol-inf"></div></div>
+</aside></div>
+</section>
+
+<section class="tab" id="t-fou" hidden>
+<div class="th"><div><h2>Funzioni periodiche</h2><p>Un vettore è una funzione <span class="tx">f</span> di periodo <span class="tx">2\pi</span>, come un segnale che si ripete, con <b>energia finita</b>: <span class="tx">\int_{-\pi}^{\pi}f(x)^2\,dx&lt;\infty</span> (vedi <a href="#teo" class="tl">Teoria › Norma</a>).</p></div>
+<div class="seg" data-k="fou.view"><button data-v="ops">Operazioni</button><button data-v="norm">Norma e prodotto scalare</button><button data-v="base">Base</button></div></div>
+<div class="work">
+<div class="stage"><canvas id="cv-fou"></canvas><div class="hint">Scegli le funzioni nel pannello</div></div>
+<aside>
+<div data-show="fou.view=norm|base"><h3>Prodotto scalare usato</h3><div class="eq tx">\ip{f}{g}=\frac1\pi\int_{-\pi}^{\pi}f(x)\,g(x)\,dx</div></div>
+<div data-show="fou.view=ops|norm"><h3>Vettori</h3>
+<div class="row2"><div><label for="fou-f">f</label><select id="fou-f" data-k="fou.f" data-list="FUN"></select></div><div><label for="fou-g">g</label><select id="fou-g" data-k="fou.g" data-list="FUN"></select></div></div></div>
+<div data-show="fou.view=ops"><h3>Scalari</h3>
+<div class="sl" data-k="fou.a" data-min="-3" data-max="3" data-step="0.1" data-l="a"></div>
+<div class="sl" data-k="fou.b" data-min="-3" data-max="3" data-step="0.1" data-l="b"></div>
+<div id="o-fou-ops"></div></div>
+<div data-show="fou.view=norm"><div id="o-fou-norm"></div></div>
+<div data-show="fou.view=base"><h3>Base</h3>
+<p><span class="tx">\left\{\tfrac{1}{\sqrt2},\ \cos x,\ \sin x,\ \cos 2x,\ \sin 2x,\ \dots\right\}</span></p>
+<label class="small" for="fou-w">Funzione da scomporre</label><select id="fou-w" data-k="fou.f" data-list="FUN"></select>
+<div id="o-fou-base"></div>
+<h3>Approssimazione</h3>
+<div class="sl" data-k="fou.N" data-min="0" data-max="25" data-step="1" data-l="N"></div>
+<div id="o-fou-app"></div></div>
+</aside></div>
+</section>
+
+<section class="tab" id="t-l2" hidden>
+<div class="th"><div><h2>Successioni ℓ²</h2><p>Un vettore è una successione <span class="tx">x=(x_1,x_2,x_3,\dots)</span> come un segnale campionato, con <b>energia finita</b>: <span class="tx">\sum x_n^2&lt;\infty</span> (vedi <a href="#teo" class="tl">Teoria › Norma</a>).</p></div>
+<div class="seg" data-k="l2.view"><button data-v="ops">Operazioni</button><button data-v="norm">Norma e prodotto scalare</button><button data-v="base">Base</button></div></div>
+<div class="work">
+<div class="stage"><canvas id="cv-l2"></canvas><div class="hint">Scegli le successioni nel pannello</div></div>
+<aside>
+<div data-show="l2.view=norm|base"><h3>Prodotto scalare usato</h3><div class="eq tx">\ip{x}{y}=\sum_{n=1}^{\infty}x_n\,y_n</div></div>
+<div data-show="l2.view=ops|norm"><h3>Vettori</h3>
+<div class="row2"><div><label for="l2-x">x</label><select id="l2-x" data-k="l2.x" data-list="SEQ"></select></div><div><label for="l2-y">y</label><select id="l2-y" data-k="l2.y" data-list="SEQ"></select></div></div></div>
+<div data-show="l2.view=ops"><h3>Scalari</h3>
+<div class="sl" data-k="l2.a" data-min="-3" data-max="3" data-step="0.1" data-l="a"></div>
+<div class="sl" data-k="l2.b" data-min="-3" data-max="3" data-step="0.1" data-l="b"></div>
+<div id="o-l2-ops"></div></div>
+<div data-show="l2.view=norm"><div id="o-l2-norm"></div></div>
+<div data-show="l2.view=base"><h3>Base</h3>
+<p><span class="tx">e_k=(0,\dots,0,\underset{k}{1},0,\dots)</span></p>
+<label class="small" for="l2-w">Successione da scomporre</label><select id="l2-w" data-k="l2.x" data-list="SEQ"></select>
+<div id="o-l2-base"></div>
+<h3>Approssimazione</h3>
+<div class="seg" data-k="l2.mode"><button data-v="primi">Tieni i primi N</button><button data-v="grandi">Tieni gli N più grandi</button></div>
+<div class="sl" data-k="l2.N" data-min="1" data-max="40" data-step="1" data-l="N"></div>
+<div id="o-l2-app"></div></div>
+</aside></div>
+</section>
+
+<style>
+.sum table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:14px;overflow:hidden;font-size:15px}
+.sum th,.sum td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.sum thead th{background:var(--ink);color:var(--bg);font-weight:600;font-size:14px}
+.sum td:first-child{font-weight:600}
+</style>
+<section class="tab sum" id="t-sum" hidden>
+<div class="th"><div><h2>Riepilogo</h2><p>Gli stessi oggetti in tutti gli spazi delle schede.</p></div></div>
+<div class="scroll"><table>
+<thead><tr><th>Spazio</th><th>Un vettore è…</th><th>Prodotto scalare</th><th>Base ortonormale</th><th>Dimensione</th></tr></thead>
+<tbody>
+<tr><td>ℝ</td><td>un numero</td><td><span class="tx">uv</span></td><td><span class="tx">\{1\}</span> oppure <span class="tx">\{-1\}</span></td><td>1</td></tr>
+<tr><td>ℝ²</td><td>una freccia del piano</td><td><span class="tx">u_1v_1+u_2v_2</span></td><td><span class="tx">e_1=(1;0),\ e_2=(0;1)</span> o una loro rotazione</td><td>2</td></tr>
+<tr><td>ℝ³</td><td>una freccia dello spazio</td><td><span class="tx">u_1v_1+u_2v_2+u_3v_3</span></td><td><span class="tx">e_1,\ e_2,\ e_3</span></td><td>3</td></tr>
+<tr><td>Polinomi</td><td>un polinomio <span class="tx">p(x)</span></td><td><span class="tx">\sum p_kq_k</span> oppure <span class="tx">\int_{-1}^{1}pq\,dx</span></td><td>monomi (1º prodotto) o Legendre (2º)</td><td>infinita, con combinazioni finite</td></tr>
+<tr><td>Funzioni 2π‑periodiche</td><td>un segnale <span class="tx">f(x)</span></td><td><span class="tx">\frac1\pi\int_{-\pi}^{\pi}fg\,dx</span></td><td><span class="tx">\tfrac1{\sqrt2},\ \cos nx,\ \sin nx</span></td><td>infinita, con le serie</td></tr>
+<tr><td>ℓ²</td><td>una successione <span class="tx">(x_n)</span></td><td><span class="tx">\sum x_ny_n</span></td><td><span class="tx">e_1,\ e_2,\ e_3,\dots</span></td><td>infinita, con le serie</td></tr>
+</tbody></table></div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const FONT='"IBM Plex Sans",system-ui,sans-serif',MF='"STIX Two Text","Times New Roman",serif',PI=Math.PI;
+const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
+const C={};let dark=false;
+function colors(){for(const n of ['ink','mut','line','grid','bg','panel','u','v','w','b1','b2','b3','ok','bad']){probe.style.color=`var(--${n})`;C[n]=getComputedStyle(probe).color}const m=C.panel.match(/\d+(\.\d+)?/g)||[255,255,255];dark=(+m[0])+(+m[1])+(+m[2])<300}
+const al=(c,a)=>{const m=c.match(/[\d.]+/g);return m?`rgba(${m[0]},${m[1]},${m[2]},${a})`:c};
+
+/* ---------- KaTeX ---------- */
+const MAC={'\\ip':'\\langle #1,#2\\rangle','\\nm':'\\lVert #1\\rVert','\\cu':'\\htmlClass{cu}{#1}','\\cv':'\\htmlClass{cv}{#1}','\\cw':'\\htmlClass{cw}{#1}','\\ca':'\\htmlClass{c1}{#1}','\\cb':'\\htmlClass{c2}{#1}','\\cc':'\\htmlClass{c3}{#1}'};
+const KO=d=>({throwOnError:false,displayMode:!!d,trust:true,strict:false,macros:Object.assign({},MAC)});
+const K=(t,d)=>{try{return window.katex?katex.renderToString(t,KO(d)):t}catch(e){return t}};
+const eq=t=>`<div class="eq">${K(t)}</div>`;
+
+/* ---------- math & formatting ---------- */
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(k,a)=>a.map(x=>k*x),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),nrm=a=>Math.sqrt(dot(a,a));
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],det3=(a,b,c)=>dot(a,cross(b,c));
+const fmt=(x,d=2)=>{if(x===Infinity)return '∞';if(!isFinite(x))return '—';const t=0.5*10**-d;return (Math.abs(x)<t?0:x).toFixed(d).replace('.',',').replace('-','−')};
+const fs=(x,d=2)=>fmt(x,d).replace(/(,\d*?)0+$/,'$1').replace(/,$/,'');
+const T=(x,d=2)=>x===Infinity?'\\infty':fs(x,d).replace(',','{,}').replace('−','-');
+const TP=(x,d=2)=>{const s=T(x,d);return s.startsWith('-')?`(${s})`:s};
+const TV=(a,d=2)=>'('+a.map(x=>T(x,d)).join(';\\,')+')';
+const deg=r=>r*180/PI,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const snap=v=>{const r=Math.round(v);return Math.abs(v-r)<0.12?r:Math.round(v*20)/20};
+const close=(a,b,t=0.01)=>Math.abs(a-b)<t;
+const SUB='₀₁₂₃₄₅₆₇₈₉',sub_=n=>String(n).split('').map(c=>SUB[c]).join('');
+
+/* ---------- shared panels: same structure in every tab ---------- */
+const tick=(ok,t)=>`<li class="${ok?'y':'n'}"><b>${ok?'✓':'✗'}</b><span>${t}</span></li>`;
+const verdict=(b,on)=>`<p class="verd ${on?'y':b?'m':'n'}">${on?'Base ortonormale':b?'È una base, ma non ortonormale':'Non è una base'}</p>`;
+function opsOut(lines){return '<h3>Combinazione lineare</h3>'+lines.map(eq).join('')}
+function normOut(o){const{A,B,nA,nB,d}=o,tol=o.tol||1e-9;let h='<h3>Norma</h3>'+eq(`\\nm{${A}}=\\sqrt{\\ip{${A}}{${A}}}=${o.eA}=${T(nA,3)}`)+eq(`\\nm{${B}}=\\sqrt{\\ip{${B}}{${B}}}=${o.eB}=${T(nB,3)}`);
+ if(o.out)return h+`<p class="ko">${o.out}</p>`;
+ h+='<h3>Prodotto scalare</h3>'+eq(`\\ip{${A}}{${B}}=${o.eD}=${T(d,3)}`)+'<h3>Angolo e proiezione</h3>';
+ if(nA<1e-9||nB<1e-9)return h+'<p>Con un vettore nullo l\'angolo non è definito.</p>';
+ const c=clamp(d/(nA*nB),-1,1);h+=eq(`\\cos\\theta=\\frac{\\ip{${A}}{${B}}}{\\nm{${A}}\\,\\nm{${B}}}=${T(c,3)}\\ \\Rightarrow\\ \\theta=${T(deg(Math.acos(c)),1)}^\\circ`)+eq(`\\text{componente di }${B}\\text{ lungo }${A}:\\ \\frac{\\ip{${A}}{${B}}}{\\nm{${A}}}=${T(d/nA,3)}`);
+ if(Math.abs(d)<tol)h+=`<p><span class="badge">${o.a} e ${o.b} sono ortogonali</span></p>`;return h}
+function energyBox(items,per){return '<h3>Energia</h3>'+items.map(([n,v])=>per?eq(`E_{${n}}=\\int_{-\\pi}^{\\pi}${n}^2dx=\\pi\\nm{${n}}^2=${T(PI*v,3)},\\quad P_{${n}}=\\frac{E_{${n}}}{2\\pi}=${T(v/2,3)}`):eq(`E_{${n}}=\\sum_n ${n}_n^2=\\nm{${n}}^2=${T(v,4)}`)).join('')+`<p class="small">${per?'Energia di un periodo e potenza media: ‖f‖² = 2P. Con f = sin x la potenza media è 1/2, come per la corrente alternata.':'L\'energia del segnale è la somma dei quadrati dei campioni: coincide con ‖x‖².'}</p>`}
+function gramTable(G,lab,click){return '<div class="scroll"><table class="gm"><tr><th></th>'+lab.map(l=>`<th>${K(l)}</th>`).join('')+'</tr>'+G.map((r,i)=>`<tr><th>${K(lab[i])}</th>`+r.map((v,j)=>`<td ${click?`data-i="${i}" data-j="${j}"`:''} class="${i===j?(close(v,1)?'d':'x'):(Math.abs(v)>0.005?'x':'')}">${fs(v)}</td>`).join('')+'</tr>').join('')+'</table></div>'}
+function baseOut(o){const e=o.sym||'e';let dn=0,off=0;o.G.forEach((r,i)=>r.forEach((v,j)=>{if(i===j)dn=Math.max(dn,Math.abs(v-1));else off=Math.max(off,Math.abs(v))}));const nOK=dn<0.01,oOK=off<0.01,on=o.isB&&nOK&&oOK;
+ return '<h3>Verifica</h3><p class="small" style="margin:0">Prodotti scalari '+K(`\\ip{${e}_i}{${e}_j}`)+(o.click?' (tocca una casella per vederla nel grafico):':':')+'</p>'+gramTable(o.G,o.lab,o.click)+verdict(o.isB,on)+'<ul class="chk">'+tick(nOK,K(`\\nm{${e}_i}=1`)+' per ogni '+K('i')+(o.G.length>1||!nOK?'':''))+tick(oOK,o.G.length>1?K(`\\ip{${e}_i}{${e}_j}=0`)+' per '+K('i\\ne j'):'un solo vettore: niente da controllare')+tick(o.isB,o.gen)+'</ul>'+`<h3>Coordinate di ${o.w}</h3>`+o.coord}
+function coordOut(w,cs,ps,lab){const same=cs.every((c,i)=>close(c,ps[i]));return eq(`\\cw{${w}}=`+cs.map((c,i)=>`${TP(c)}\\,${lab[i]}`).join('+'))+eq(ps.map((p,i)=>`\\ip{${w}}{${lab[i]}}=${T(p)}`).join(',\\quad '))+`<p class="${same?'ok':'ko'}">${same?'Le coordinate coincidono con i prodotti scalari.':'Le coordinate non coincidono con i prodotti scalari: per trovarle serve risolvere un sistema.'}</p>`}
+
+/* ---------- state ---------- */
+const S={
+ teo:{view:'ops'},
+ r2:{view:'ops',u:[2,1],v:[-1,2],a:1,b:1,e1:[1,0],e2:[0,1],w:[2.5,1.5]},
+ r3:{view:'ops',u:[2,1,0.5],v:[-0.5,1.5,1.5],a:1,b:1,span:1,e1:[1,0,0],e2:[0,1,0],e3:[0,0,1],w:[1.5,2,1.2],yaw:-0.55,pitch:0.42,zoom:1},
+ r1:{view:'ops',u:1.5,v:-2.5,a:1,b:1,e:1,w:2.5},
+ pol:{view:'ops',p:[0.5,-1,0,1,0,0],q:[0,1,1.5,0,0,0],a:1,b:1,prod:'int',basis:'mono',n:2,m:3},
+ fou:{view:'ops',f:'quadra',g:'s1',a:1,b:0.5,N:5},
+ l2:{view:'ops',x:'inv',y:'alt',a:1,b:1,mode:'primi',N:5}
+};
+const get=p=>p.split('.').reduce((o,k)=>o[k],S);
+const set=(p,v)=>{const ks=p.split('.'),l=ks.pop();ks.reduce((o,k)=>o[k],S)[l]=v};
+
+/* ---------- drawing helpers ---------- */
+function setup(cv){const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,W=Math.max(50,r.width),H=Math.max(50,r.height);if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);return{g,W,H}}
+function view(r,span){const s=Math.min(r.w,r.h)/(2*span),cx=r.x+r.w/2,cy=r.y+r.h/2;return{s,r,X:x=>cx+x*s,Y:y=>cy-y*s,ix:p=>(p-cx)/s,iy:p=>(cy-p)/s}}
+function grid2(g,V){const r=V.r;g.save();g.beginPath();g.rect(r.x,r.y,r.w,r.h);g.clip();g.lineWidth=1;const x0=Math.floor(V.ix(r.x)),x1=Math.ceil(V.ix(r.x+r.w)),y0=Math.floor(V.iy(r.y+r.h)),y1=Math.ceil(V.iy(r.y));g.strokeStyle=C.grid;g.beginPath();for(let x=x0;x<=x1;x++){g.moveTo(V.X(x),r.y);g.lineTo(V.X(x),r.y+r.h)}for(let y=y0;y<=y1;y++){g.moveTo(r.x,V.Y(y));g.lineTo(r.x+r.w,V.Y(y))}g.stroke();g.strokeStyle=C.mut;g.beginPath();g.moveTo(r.x,V.Y(0));g.lineTo(r.x+r.w,V.Y(0));g.moveTo(V.X(0),r.y);g.lineTo(V.X(0),r.y+r.h);g.stroke();g.fillStyle=C.mut;g.font='11px '+FONT;g.textAlign='center';for(let x=x0;x<=x1;x++)if(x)g.fillText(fmt(x,0),V.X(x),V.Y(0)+14);g.textAlign='right';for(let y=y0;y<=y1;y++)if(y)g.fillText(fmt(y,0),V.X(0)-5,V.Y(y)+4);g.restore()}
+function txt(g,s,x,y,c,o={}){g.save();g.font=o.f||('italic 600 17px '+MF);g.textAlign=o.a||'center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=4;g.strokeStyle=C.panel;g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y);g.restore()}
+function arrow(g,ax,ay,bx,by,c,w=2.5,lab,dash){const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);if(L<0.5)return;const ux=dx/L,uy=dy/L,h=Math.min(8+w*2.2,L*0.5),k=0.42;g.save();g.strokeStyle=g.fillStyle=c;g.lineWidth=w;g.lineCap='round';if(dash)g.setLineDash(dash);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx-ux*h*0.7,by-uy*h*0.7);g.stroke();g.setLineDash([]);g.beginPath();g.moveTo(bx,by);g.lineTo(bx-ux*h-uy*h*k,by-uy*h+ux*h*k);g.lineTo(bx-ux*h+uy*h*k,by-uy*h-ux*h*k);g.closePath();g.fill();g.restore();if(lab)txt(g,lab,bx+ux*16-uy*13,by+uy*16+ux*13,c)}
+function seg(g,a,b,c,w=1.2,dash=[5,4]){g.save();g.strokeStyle=c;g.lineWidth=w;g.setLineDash(dash);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.restore()}
+function ring(g,x,y,c){g.save();g.beginPath();g.arc(x,y,11,0,7);g.strokeStyle=al(c,.6);g.lineWidth=2;g.setLineDash([3,3]);g.stroke();g.restore()}
+function sq(g,p,d1,d2,c){const s=11;g.save();g.strokeStyle=c;g.lineWidth=1.5;g.beginPath();g.moveTo(p[0]+d1[0]*s,p[1]+d1[1]*s);g.lineTo(p[0]+d1[0]*s+d2[0]*s,p[1]+d1[1]*s+d2[1]*s);g.lineTo(p[0]+d2[0]*s,p[1]+d2[1]*s);g.stroke();g.restore()}
+const sdir=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;return[dx/L,dy/L]};
+const nice=(span,n)=>{const r=span/n,p=10**Math.floor(Math.log10(r)),m=r/p;return(m<1.5?1:m<3?2:m<7?5:10)*p};
+function frame(R,x0,x1,y0,y1,pad){pad=Object.assign({l:44,r:14,t:28,b:28},pad||{});const L=R.x+pad.l,Rr=R.x+R.w-pad.r,Tp=R.y+pad.t,B=R.y+R.h-pad.b;return{R,x0,x1,y0,y1,L,Rr,T:Tp,B,X:x=>L+(x-x0)/(x1-x0)*(Rr-L),Y:y=>B-(y-y0)/(y1-y0)*(B-Tp),ix:p=>x0+(p-L)/(Rr-L)*(x1-x0),iy:p=>y0+(B-p)/(B-Tp)*(y1-y0)}}
+function drawFrame(g,F,o={}){const{X,Y,x0,x1,y0,y1,L,Rr,B}=F,Tp=F.T;g.save();g.font='11px '+FONT;g.lineWidth=1;const sx=o.sx||nice(x1-x0,8),sy=nice(y1-y0,6),dy=Math.max(0,-Math.floor(Math.log10(sy)+1e-9)),dx=Math.max(0,-Math.floor(Math.log10(sx)+1e-9));g.strokeStyle=C.grid;g.fillStyle=C.mut;g.textAlign='center';for(let x=Math.ceil(x0/sx-1e-9)*sx;x<=x1+1e-9;x+=sx){g.beginPath();g.moveTo(X(x),Tp);g.lineTo(X(x),B);g.stroke();g.fillText(o.xf?o.xf(x):fmt(x,dx),X(x),B+16)}g.textAlign='right';for(let y=Math.ceil(y0/sy-1e-9)*sy;y<=y1+1e-9;y+=sy){g.beginPath();g.moveTo(L,Y(y));g.lineTo(Rr,Y(y));g.stroke();g.fillText(fmt(y,dy),L-6,Y(y)+4)}g.strokeStyle=C.mut;g.beginPath();if(y0<0&&y1>0){g.moveTo(L,Y(0));g.lineTo(Rr,Y(0))}if(x0<=0&&x1>=0){g.moveTo(X(0),Tp);g.lineTo(X(0),B)}g.stroke();if(o.title){g.font='600 13px '+FONT;g.textAlign='left';g.fillStyle=C.ink;g.fillText(o.title,L,Tp-10)}g.restore()}
+function curve(g,F,f,c,w=2,dash,fill){g.save();g.beginPath();g.rect(F.L,F.T-2,F.Rr-F.L,F.B-F.T+4);g.clip();const n=Math.max(300,Math.round((F.Rr-F.L)*1.5)),pts=[];for(let i=0;i<=n;i++){const x=F.x0+(F.x1-F.x0)*i/n;pts.push([F.X(x),F.Y(f(x))])}if(fill){const y0=clamp(F.Y(0),F.T,F.B),path=()=>{g.beginPath();g.moveTo(pts[0][0],y0);pts.forEach(p=>g.lineTo(p[0],p[1]));g.lineTo(pts[n][0],y0);g.closePath()};g.save();g.beginPath();g.rect(F.L,F.T-2,F.Rr-F.L,y0-F.T+2);g.clip();path();g.fillStyle=fill[0];g.fill();g.restore();g.save();g.beginPath();g.rect(F.L,y0,F.Rr-F.L,F.B-y0+2);g.clip();path();g.fillStyle=fill[1];g.fill();g.restore()}g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';if(dash)g.setLineDash(dash);g.stroke();g.restore()}
+function yr(fns,x0,x1,minv=1){let lo=0,hi=0;for(const f of fns)for(let i=0;i<=400;i++){const y=f(x0+(x1-x0)*i/400);if(isFinite(y)){lo=Math.min(lo,y);hi=Math.max(hi,y)}}const m=Math.max(minv,hi,-lo)*1.12;return[lo<-0.04*m?-m:-0.12*m,hi>0.04*m?m:0.12*m]}
+function legend(g,F,items){g.save();g.font='13px '+FONT;let x=F.Rr;g.textAlign='right';for(let i=items.length-1;i>=0;i--){const[t,c,d]=items[i];const w=g.measureText(t).width;g.fillStyle=C.ink;g.fillText(t,x,F.T-10);x-=w+6;g.strokeStyle=c;g.lineWidth=3;if(d)g.setLineDash(d);g.beginPath();g.moveTo(x-18,F.T-14);g.lineTo(x,F.T-14);g.stroke();g.setLineDash([]);x-=32}g.restore()}
+const gs=(vs_,ip=dot)=>{const out=[];for(const v of vs_){let x=v.slice();for(const b of out)x=sub(x,mul(ip(x,b),b));const n=Math.sqrt(ip(x,x));out.push(n>1e-9?mul(1/n,x):x)}return out};
+const ACT={};
+
+/* ===================== ℝ² ===================== */
+const D={};
+D.r2=()=>{const st=S.r2,cv=$('#cv-r2'),{g,W,H}=setup(cv),V=view({x:0,y:0,w:W,h:H},4.4),hs=[];grid2(g,V);
+const P=p=>[V.X(p[0]),V.Y(p[1])],A=(a,b,c,w,l,d)=>{const p=P(a),q=P(b);arrow(g,p[0],p[1],q[0],q[1],c,w,l,d)};
+const hd=(arr,c)=>{const p=P(arr);ring(g,p[0],p[1],c);hs.push({x:p[0],y:p[1],set:(x,y)=>{arr[0]=snap(V.ix(x));arr[1]=snap(V.iy(y))}})};
+const O=[0,0];let h='';
+if(st.view==='ops'){const au=mul(st.a,st.u),bv=mul(st.b,st.v),r=add(au,bv);seg(g,P(au),P(r),C.mut);seg(g,P(bv),P(r),C.mut);
+ if(!close(st.a,1,1e-9))A(O,au,al(C.u,.38),6,'a·u');if(!close(st.b,1,1e-9))A(O,bv,al(C.v,.38),6,'b·v');
+ A(O,st.u,C.u,2.5,'u');A(O,st.v,C.v,2.5,'v');A(O,r,C.w,3.5,'a·u + b·v');hd(st.u,C.u);hd(st.v,C.v);
+ h=opsOut([`a\\cu{u}+b\\cv{v}=${T(st.a,1)}\\,${TV(st.u)}+${T(st.b,1)}\\,${TV(st.v)}`,`=${TV(au)}+${TV(bv)}=\\cw{${TV(r)}}`])}
+else if(st.view==='norm'){const u=st.u,v=st.v,nu=nrm(u),nv=nrm(v),d=dot(u,v);
+ seg(g,P(O),P([u[0],0]),al(C.u,.8),1.5);seg(g,P([u[0],0]),P(u),al(C.u,.8),1.5);
+ if(Math.abs(u[0])>0.3)txt(g,'u₁',V.X(u[0]/2),V.Y(0)+(u[1]>=0?16:-16),C.u,{f:'italic 14px '+MF});if(Math.abs(u[1])>0.3)txt(g,'u₂',V.X(u[0])+(u[0]>=0?16:-16),V.Y(u[1]/2),C.u,{f:'italic 14px '+MF});
+ if(nu>1e-9){const f=mul(d/(nu*nu),u);seg(g,P(v),P(f),al(C.v,.8),1.5);A(O,f,al(C.w,.6),7);if(nrm(sub(v,f))>0.08&&nrm(f)>0.08)sq(g,P(f),sdir(P(f),P(O)),sdir(P(f),P(v)),C.mut)}
+ if(nu>1e-9&&nv>1e-9){if(Math.abs(d)<1e-9)sq(g,P(O),sdir(P(O),P(u)),sdir(P(O),P(v)),C.ink);else{const a1=Math.atan2(u[1],u[0]);let da=Math.atan2(v[1],v[0])-a1;while(da>PI)da-=2*PI;while(da<=-PI)da+=2*PI;g.save();g.strokeStyle=C.ink;g.lineWidth=1.5;g.beginPath();g.arc(V.X(0),V.Y(0),30,-a1,-a1-da,da>0);g.stroke();g.restore();const am=a1+da/2;txt(g,'θ',V.X(0)+46*Math.cos(am),V.Y(0)-46*Math.sin(am),C.ink,{f:'italic 16px '+MF})}}
+ A(O,u,C.u,2.5,'u');A(O,v,C.v,2.5,'v');hd(u,C.u);hd(v,C.v);
+ h=normOut({A:'\\cu{u}',B:'\\cv{v}',a:'u',b:'v',nA:nu,nB:nv,d,eA:`\\sqrt{${TP(u[0])}^2+${TP(u[1])}^2}`,eB:`\\sqrt{${TP(v[0])}^2+${TP(v[1])}^2}`,eD:`${TP(u[0])}\\cdot${TP(v[0])}+${TP(u[1])}\\cdot${TP(v[1])}`})}
+else{const e1=st.e1,e2=st.e2,w=st.w,det=e1[0]*e2[1]-e1[1]*e2[0],isB=Math.abs(det)>1e-6;let coord;
+ if(isB){for(let k=-14;k<=14;k++){seg(g,P(add(mul(k,e1),mul(-40,e2))),P(add(mul(k,e1),mul(40,e2))),al(C.b2,.25),1,[]);seg(g,P(add(mul(k,e2),mul(-40,e1))),P(add(mul(k,e2),mul(40,e1))),al(C.b1,.25),1,[])}
+  const c1=(w[0]*e2[1]-w[1]*e2[0])/det,c2=(e1[0]*w[1]-e1[1]*w[0])/det,p1=mul(c1,e1);A(O,p1,al(C.b1,.45),7,'c₁e₁');A(p1,w,al(C.b2,.45),7,'c₂e₂');
+  coord=coordOut('w',[c1,c2],[dot(w,e1),dot(w,e2)],['\\ca{e_1}','\\cb{e_2}'])}
+ else{const d=nrm(e1)>1e-9?e1:e2;if(nrm(d)>1e-9)seg(g,P(mul(-40,d)),P(mul(40,d)),al(C.b1,.35),3,[]);coord='<p class="ko">e₁ ed e₂ stanno sulla stessa retta: le loro combinazioni non escono da lì, quindi w in generale non si può ottenere.</p>'}
+ A(O,e1,C.b1,3,'e₁');A(O,e2,C.b2,3,'e₂');A(O,w,C.w,3,'w');hd(e1,C.b1);hd(e2,C.b2);hd(w,C.w);
+ h=baseOut({G:[[dot(e1,e1),dot(e1,e2)],[dot(e2,e1),dot(e2,e2)]],lab:['e_1','e_2'],isB,gen:`generano ${K('\\mathbb R^2')}: ${K(`\\det=${T(det)}${isB?'\\ne':'='}0`)}`,w:'w',coord})}
+cv._h=hs;$('#o-r2-'+st.view).innerHTML=h};
+Object.assign(ACT,{'r2:can':()=>{S.r2.e1=[1,0];S.r2.e2=[0,1]},'r2:rot':()=>{const c=Math.cos(PI/6),s=Math.sin(PI/6);S.r2.e1=[c,s];S.r2.e2=[-s,c]},'r2:obl':()=>{S.r2.e1=[1,0];S.r2.e2=[0.6,0.8]},'r2:nn':()=>{S.r2.e1=[2,0];S.r2.e2=[0,1.5]},'r2:dip':()=>{S.r2.e1=[1,0.5];S.r2.e2=[-2,-1]},
+'r2:nrm':()=>{for(const k of['e1','e2']){const n=nrm(S.r2[k]);if(n>1e-9)S.r2[k]=mul(1/n,S.r2[k])}},'r2:gs':()=>{[S.r2.e1,S.r2.e2]=gs([S.r2.e1,S.r2.e2])}});
+
+/* ===================== ℝ³ ===================== */
+function P3f(st,W,H){const cy=Math.cos(st.yaw),sy=Math.sin(st.yaw),cp=Math.cos(st.pitch),sp=Math.sin(st.pitch),s=Math.min(W,H)/8*st.zoom,cx=W/2,cc=H/2+H*0.06;const P=p=>{const x=cy*p[0]-sy*p[1],y=sy*p[0]+cy*p[1],z=p[2],d=y*cp-z*sp,f=1/(1+d*0.035);return[cx+x*s*f,cc-(z*cp+y*sp)*s*f,s*f]};P.R=[cy,-sy,0];P.U=[sp*sy,sp*cy,cp];return P}
+const rot=(v,a,b,c)=>{let[x,y,z]=v;[y,z]=[y*Math.cos(c)-z*Math.sin(c),y*Math.sin(c)+z*Math.cos(c)];[x,z]=[x*Math.cos(b)+z*Math.sin(b),-x*Math.sin(b)+z*Math.cos(b)];[x,y]=[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];return[x,y,z]};
+D.r3=()=>{const st=S.r3,cv=$('#cv-r3'),{g,W,H}=setup(cv),P=P3f(st,W,H),O=[0,0,0],hs=[];
+g.save();g.strokeStyle=C.grid;g.lineWidth=1;g.beginPath();for(let k=-4;k<=4;k++){let a=P([k,-4,0]),b=P([k,4,0]);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);a=P([-4,k,0]);b=P([4,k,0]);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke();g.restore();
+['x₁','x₂','x₃'].forEach((l,i)=>{const e=[0,0,0],n=[0,0,0],t=[0,0,0];e[i]=4.2;n[i]=i===2?0:-4.2;t[i]=4.6;seg(g,P(n),P(e),C.mut,1.2,[]);const q=P(t);txt(g,l,q[0],q[1],C.mut,{f:'italic 15px '+MF})});
+const A=(a,b,c,w,l,d)=>{const p=P(a),q=P(b);arrow(g,p[0],p[1],q[0],q[1],c,w,l,d)},path=(pts,c,w=1.4)=>{for(let i=1;i<pts.length;i++)seg(g,P(pts[i-1]),P(pts[i]),c,w)};
+const hd=(arr,c)=>{const q=P(arr);ring(g,q[0],q[1],c);hs.push({x:q[0],y:q[1],begin:(mx,my)=>({o:arr.slice(),mx,my,k:q[2],R:P.R,U:P.U}),set:(mx,my,b)=>{const dx=(mx-b.mx)/b.k,dy=-(my-b.my)/b.k;for(let i=0;i<3;i++)arr[i]=clamp(Math.round((b.o[i]+dx*b.R[i]+dy*b.U[i])*10)/10,-5,5)}})};
+let h='';
+if(st.view==='ops'){const u=st.u,v=st.v,au=mul(st.a,u),bv=mul(st.b,v),r=add(au,bv),cr=nrm(cross(u,v));
+ if(st.span&&cr>1e-6){const L=1.6,c=[[-L,-L],[L,-L],[L,L],[-L,L]].map(([s,t])=>P(add(mul(s,u),mul(t,v))));g.save();g.fillStyle=al(C.w,.09);g.beginPath();c.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();g.restore();for(let k=-1.5;k<=1.5;k+=0.5){seg(g,P(add(mul(k,u),mul(-L,v))),P(add(mul(k,u),mul(L,v))),al(C.w,.22),1,[]);seg(g,P(add(mul(-L,u),mul(k,v))),P(add(mul(L,u),mul(k,v))),al(C.w,.22),1,[])}}
+ seg(g,P(au),P(r),C.mut);seg(g,P(bv),P(r),C.mut);if(!close(st.a,1,1e-9))A(O,au,al(C.u,.38),6,'a·u');if(!close(st.b,1,1e-9))A(O,bv,al(C.v,.38),6,'b·v');
+ A(O,u,C.u,2.5,'u');A(O,v,C.v,2.5,'v');A(O,r,C.w,3.5,'a·u + b·v');hd(u,C.u);hd(v,C.v);
+ h=opsOut([`a\\cu{u}+b\\cv{v}=${T(st.a,1)}\\,${TV(u)}+${T(st.b,1)}\\,${TV(v)}`,`=\\cw{${TV(r)}}`]);
+ $('#o-r3-ind').innerHTML=cr<1e-6?'<p class="ko">u e v sono paralleli: le loro combinazioni riempiono solo una retta.</p>':''}
+else if(st.view==='norm'){const u=st.u,v=st.v,nu=nrm(u),nv=nrm(v),d=dot(u,v);
+ path([O,[u[0],0,0],[u[0],u[1],0],u],al(C.u,.8));
+ if(nu>1e-9){const f=mul(d/(nu*nu),u);seg(g,P(v),P(f),al(C.v,.8),1.5);A(O,f,al(C.w,.6),7)}
+ if(nu>1e-9&&nv>1e-9){const a=mul(1/nu,u),b=mul(1/nv,v),c=dot(a,b);if(Math.abs(c)<0.9999){const pts=[];for(let i=0;i<=24;i++){const t=i/24,x=add(mul(1-t,a),mul(t,b));pts.push(mul(0.7/nrm(x),x))}g.save();g.strokeStyle=C.ink;g.lineWidth=1.5;g.beginPath();pts.forEach((p,i)=>{const q=P(p);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke();g.restore();const m=P(mul(1.15,pts[12]));txt(g,'θ',m[0],m[1],C.ink,{f:'italic 16px '+MF})}}
+ A(O,u,C.u,2.5,'u');A(O,v,C.v,2.5,'v');hd(u,C.u);hd(v,C.v);
+ h=normOut({A:'\\cu{u}',B:'\\cv{v}',a:'u',b:'v',nA:nu,nB:nv,d,eA:`\\sqrt{${u.map(x=>TP(x)+'^2').join('+')}}`,eB:`\\sqrt{${v.map(x=>TP(x)+'^2').join('+')}}`,eD:u.map((x,i)=>`${TP(x)}\\cdot${TP(v[i])}`).join('+')})}
+else{const E=[st.e1,st.e2,st.e3],w=st.w,dt=det3(E[0],E[1],E[2]),isB=Math.abs(dt)>1e-6;let coord;
+ const cor=[];for(let m=0;m<8;m++)cor.push(add(add(mul(m&1,E[0]),mul((m>>1)&1,E[1])),mul((m>>2)&1,E[2])));for(let m=0;m<8;m++)for(let b=0;b<3;b++)if(!(m>>b&1))seg(g,P(cor[m]),P(cor[m|1<<b]),al(C.mut,.45),1,[]);
+ if(isB){const c=[det3(w,E[1],E[2])/dt,det3(E[0],w,E[2])/dt,det3(E[0],E[1],w)/dt],p1=mul(c[0],E[0]),p2=add(p1,mul(c[1],E[1]));A(O,p1,al(C.b1,.45),7);A(p1,p2,al(C.b2,.45),7);A(p2,w,al(C.b3,.45),7);
+  coord=coordOut('w',c,E.map(e=>dot(w,e)),['\\ca{e_1}','\\cb{e_2}','\\cc{e_3}'])}
+ else coord='<p class="ko">I tre vettori stanno su uno stesso piano: le combinazioni non escono da lì.</p>';
+ A(O,E[0],C.b1,3,'e₁');A(O,E[1],C.b2,3,'e₂');A(O,E[2],C.b3,3,'e₃');A(O,w,C.w,3,'w');hd(st.e1,C.b1);hd(st.e2,C.b2);hd(st.e3,C.b3);hd(w,C.w);
+ h=baseOut({G:E.map(a=>E.map(b=>dot(a,b))),lab:['e_1','e_2','e_3'],isB,gen:`generano ${K('\\mathbb R^3')}: ${K(`\\det=${T(dt)}${isB?'\\ne':'='}0`)} (volume del parallelepipedo)`,w:'w',coord})}
+cv._h=hs;$('#o-r3-'+st.view).innerHTML=h};
+Object.assign(ACT,{'r3:can':()=>{Object.assign(S.r3,{e1:[1,0,0],e2:[0,1,0],e3:[0,0,1]})},'r3:rot':()=>{const r=v=>rot(v,0.6,0.35,0.25).map(x=>Math.round(x*1e4)/1e4);Object.assign(S.r3,{e1:r([1,0,0]),e2:r([0,1,0]),e3:r([0,0,1])})},'r3:obl':()=>{Object.assign(S.r3,{e1:[1,0,0],e2:[0.6,0.8,0],e3:[0,0.6,0.8]})},'r3:nn':()=>{Object.assign(S.r3,{e1:[1.5,0,0],e2:[0,1,0],e3:[0,0,2]})},'r3:dip':()=>{Object.assign(S.r3,{e1:[1,0,0],e2:[0,1,0],e3:[1,1,0]})},
+'r3:nrm':()=>{for(const k of['e1','e2','e3']){const n=nrm(S.r3[k]);if(n>1e-9)S.r3[k]=mul(1/n,S.r3[k])}},'r3:gs':()=>{[S.r3.e1,S.r3.e2,S.r3.e3]=gs([S.r3.e1,S.r3.e2,S.r3.e3])}});
+
+/* ===================== ℝ ===================== */
+D.r1=()=>{const st=S.r1,cv=$('#cv-r1'),{g,W,H}=setup(cv),s=Math.min(W/15,80),X=x=>W/2+x*s,ix=p=>(p-W/2)/s,y0=H-56,k=(y0-40)/4,hs=[];
+g.save();g.strokeStyle=C.grid;g.lineWidth=1;g.beginPath();for(let x=Math.ceil(ix(0));x<=ix(W);x++){g.moveTo(X(x),20);g.lineTo(X(x),y0)}g.stroke();g.strokeStyle=C.mut;g.setLineDash([4,4]);g.beginPath();g.moveTo(X(0),20);g.lineTo(X(0),y0);g.stroke();g.setLineDash([]);g.lineWidth=1.5;g.beginPath();g.moveTo(8,y0);g.lineTo(W-8,y0);g.stroke();g.fillStyle=C.mut;g.font='12px '+FONT;g.textAlign='center';for(let x=Math.ceil(ix(8));x<=ix(W-8);x++){g.beginPath();g.moveTo(X(x),y0-5);g.lineTo(X(x),y0+5);g.stroke();g.fillText(fmt(x,0),X(x),y0+21)}g.restore();
+const row=(a,b,y,c,w,l,d)=>arrow(g,X(a),y,X(b),y,c,w,l,d),hd=(key,y,c)=>{ring(g,X(st[key]),y,c);hs.push({x:X(st[key]),y,set:x=>{st[key]=snap(ix(x))}})};
+let h='';
+if(st.view==='ops'){const au=st.a*st.u,bv=st.b*st.v,r=au+bv,y1=y0-3.4*k,y2=y0-2.5*k,y3=y0-1.5*k,y4=y0-0.55*k;
+ row(0,st.u,y1,C.u,3,'u');hd('u',y1,C.u);row(0,st.v,y2,C.v,3,'v');hd('v',y2,C.v);
+ row(0,au,y3,al(C.u,.5),6,'a·u');row(au,r,y3,al(C.v,.5),6,'b·v');seg(g,[X(r),y3],[X(r),y0],C.mut);row(0,r,y4,C.w,4,'a·u + b·v');
+ h=opsOut([`a\\cu{u}+b\\cv{v}=${T(st.a,1)}\\cdot${TP(st.u)}+${T(st.b,1)}\\cdot${TP(st.v)}`,`=${T(au)}+${TP(bv)}=\\cw{${T(r)}}`])}
+else if(st.view==='norm'){const y1=y0-3*k,y2=y0-1.6*k,u=st.u,v=st.v;
+ row(0,u,y1,C.u,3,'u');hd('u',y1,C.u);row(0,v,y2,C.v,3,'v');hd('v',y2,C.v);
+ for(const[x,y,c]of[[u,y1,C.u],[v,y2,C.v]]){seg(g,[X(0),y+18],[X(x),y+18],c,1.5,[]);seg(g,[X(0),y+13],[X(0),y+23],c,1.5,[]);seg(g,[X(x),y+13],[X(x),y+23],c,1.5,[]);txt(g,'‖·‖ = '+fs(Math.abs(x)),X(x/2),y+33,c,{f:'13px '+FONT})}
+ h=normOut({A:'\\cu{u}',B:'\\cv{v}',a:'u',b:'v',nA:Math.abs(u),nB:Math.abs(v),d:u*v,eA:`\\sqrt{${TP(u)}^2}=|${T(u)}|`,eB:`\\sqrt{${TP(v)}^2}=|${T(v)}|`,eD:`${TP(u)}\\cdot${TP(v)}`})}
+else{const e=st.e,w=st.w,y1=y0-2.8*k,y2=y0-1.8*k,y3=y0-0.7*k,isB=Math.abs(e)>1e-9;
+ if(Math.abs(e)>0.15)for(let j=-40;j<=40;j++){const x=X(j*e);if(x<8||x>W-8)continue;g.beginPath();g.arc(x,y0,j?3.5:5,0,7);g.fillStyle=C.b1;g.fill()}
+ row(0,e,y1,C.b1,3,'e');hd('e',y1,C.b1);if(isB)row(0,w,y2,al(C.b1,.45),7,'c·e');row(0,w,y3,C.w,3,'w');hd('w',y3,C.w);
+ h=baseOut({G:[[e*e]],lab:['e'],isB,gen:`genera ${K('\\mathbb R')}: ${K(`e${isB?'\\ne':'='}0`)}`,w:'w',coord:isB?coordOut('w',[w/e],[w*e],['\\ca{e}']):'<p class="ko">Il vettore nullo genera solo {0}.</p>'})}
+cv._h=hs;$('#o-r1-'+st.view).innerHTML=h};
+Object.assign(ACT,{'r1:1':()=>{S.r1.e=1},'r1:m1':()=>{S.r1.e=-1},'r1:2':()=>{S.r1.e=2},'r1:nrm':()=>{if(S.r1.e)S.r1.e=Math.sign(S.r1.e)}});
+
+/* ===================== Polinomi ===================== */
+const DG=6,Gint=[...Array(DG)].map((_,i)=>[...Array(DG)].map((_,j)=>(i+j)%2?0:2/(i+j+1))),Gid=[...Array(DG)].map((_,i)=>[...Array(DG)].map((_,j)=>i===j?1:0));
+const ipM=M=>(p,q)=>{let s=0;for(let i=0;i<DG;i++)for(let j=0;j<DG;j++)s+=p[i]*M[i][j]*q[j];return s};
+const MONO=Gid.map(r=>r.slice());
+const peval=(c,x)=>c.reduceRight((s,a)=>s*x+a,0);
+function ptex(c,d=2){let s='';c.forEach((a,k)=>{if(Math.abs(a)<0.5*10**-d)return;const A=Math.abs(a),co=(k&&close(A,1,0.5*10**-d))?'':T(A,d),t=co+(k?'x'+(k>1?`^{${k}}`:''):'');s+=s?(a<0?'-':'+')+t:(a<0?'-':'')+t});return s||'0'}
+function coords(p,B){const c=Array(DG).fill(0);for(let k=DG-1;k>=0;k--){let r=p[k];for(let j=k+1;j<DG;j++)r-=c[j]*B[j][k];c[k]=r/B[k][k]}return c}
+const KC=k=>`hsl(${[28,195,330,100,265,0][k]} ${dark?'75%':'70%'} ${dark?'62%':'42%'})`;
+function polBasis(ip){const b=S.pol.basis;if(b==='gs')return gs(MONO,ip);if(b==='nrm')return MONO.map(m=>mul(1/Math.sqrt(ip(m,m)),m));return MONO}
+function bars(g,R,groups,lab,o){let m=o.m;if(!m){m=1;groups.forEach(gr=>gr.forEach(b=>m=Math.max(m,Math.abs(b.v))));m=Math.ceil(m*1.15*2)/2}const F=frame(R,-0.5,groups.length-0.5,-m,m,{l:40,r:10,t:o.t||28});drawFrame(g,F,{sx:1,xf:lab,title:o.title});const gw=(F.X(1)-F.X(0))*0.8,n=groups[0].length,bw=gw/n,hs=[];
+groups.forEach((gr,k)=>gr.forEach((b,j)=>{const x=F.X(k)-gw/2+j*bw+bw*0.1,w=bw*0.8,y=F.Y(clamp(b.v,-m,m)),y0=F.Y(0);if(b.mark){g.save();g.strokeStyle=b.c;g.lineWidth=2;g.beginPath();g.moveTo(x+w/2,y-7);g.lineTo(x+w/2+7,y);g.lineTo(x+w/2,y+7);g.lineTo(x+w/2-7,y);g.closePath();g.stroke();g.restore()}else{g.fillStyle=b.c;g.fillRect(x,Math.min(y,y0),w,Math.max(1.5,Math.abs(y-y0)))}if(b.set){g.save();g.fillStyle=C.panel;g.strokeStyle=b.c;g.lineWidth=2;g.beginPath();g.arc(x+w/2,y,5,0,7);g.fill();g.stroke();g.restore();hs.push({x:x+w/2,y,set:(px,py)=>b.set(clamp(Math.round(F.iy(py)*10)/10,-m,m))})}}));return hs}
+D.pol=()=>{const st=S.pol,cv=$('#cv-pol'),{g,W,H}=setup(cv),wide=W>620,R1=wide?{x:0,y:0,w:W*0.58,h:H}:{x:0,y:0,w:W,h:H*0.52},R2=wide?{x:W*0.58,y:0,w:W*0.42,h:H}:{x:0,y:H*0.52,w:W,h:H*0.48};let hs=[],h='';
+const ip=ipM(st.prod==='int'?Gint:Gid),p=st.p,q=st.q,P_=c=>x=>peval(c,x),lab=x=>x?'x'+(x>1?'⁰¹²³⁴⁵'[x]:''):'1',setP=(arr,k)=>v=>{arr[k]=v};
+const box=$('#polbox');box.style.left=(R2.x+44)+'px';box.style.top=(R2.y+10)+'px';box.style.width=(R2.w-56)+'px';const BT=124;
+if(st.view==='ops'){const r=add(mul(st.a,p),mul(st.b,q)),Y=yr([P_(p),P_(q),P_(r)],-1,1,1.5),F=frame(R1,-1,1,Y[0],Y[1]);drawFrame(g,F,{sx:0.5});legend(g,F,[['p',C.u],['q',C.v],['a·p + b·q',C.w]]);curve(g,F,P_(p),C.u,2);curve(g,F,P_(q),C.v,2);curve(g,F,P_(r),C.w,3.5);
+ hs=bars(g,R2,p.map((_,k)=>[{v:p[k],c:C.u,set:setP(p,k)},{v:q[k],c:C.v,set:setP(q,k)},{v:r[k],c:al(C.w,.8)}]),lab,{m:3.5,title:'Coefficienti',t:BT});
+ box.innerHTML=[`\\cu{p(x)}=${ptex(p)}`,`\\cv{q(x)}=${ptex(q)}`,`\\cw{(ap+bq)(x)}=${ptex(r)}`].map(t=>`<div>${K(t)}</div>`).join('');
+ h=opsOut([`a\\cu{p}+b\\cv{q}=${T(st.a,1)}\\,${TV(p,1)}+${T(st.b,1)}\\,${TV(q,1)}`,`=\\cw{${TV(r,2)}}`,`\\cw{(ap+bq)(x)}=${ptex(r)}`])}
+else if(st.view==='norm'){const pq=x=>peval(p,x)*peval(q,x),Y=yr([P_(p),P_(q),pq],-1,1,1.5),F=frame(R1,-1,1,Y[0],Y[1]);drawFrame(g,F,{sx:0.5});
+ if(st.prod==='int'){legend(g,F,[['p',C.u],['q',C.v],['p·q (area = ⟨p,q⟩)',C.ink]]);curve(g,F,pq,C.ink,2,null,[al(C.w,.25),al(C.bad,.22)])}else legend(g,F,[['p',C.u],['q',C.v]]);
+ curve(g,F,P_(p),C.u,2);curve(g,F,P_(q),C.v,2);
+ const grp=p.map((_,k)=>{const a=[{v:p[k],c:C.u,set:setP(p,k)},{v:q[k],c:C.v,set:setP(q,k)}];if(st.prod==='coef')a.push({v:p[k]*q[k],c:al(C.w,.8)});return a});
+ hs=bars(g,R2,grp,lab,{m:st.prod==='coef'?9.5:3.5,title:st.prod==='coef'?'Coefficienti e prodotti pₖqₖ':'Coefficienti',t:BT-26});
+ box.innerHTML=[`\\cu{p(x)}=${ptex(p)}`,`\\cv{q(x)}=${ptex(q)}`].map(t=>`<div>${K(t)}</div>`).join('');
+ const np=Math.sqrt(ip(p,p)),nq=Math.sqrt(ip(q,q)),d=ip(p,q),I=st.prod==='int';
+ h=normOut({A:'\\cu{p}',B:'\\cv{q}',a:'p',b:'q',nA:np,nB:nq,d,
+  eA:I?`\\sqrt{\\int_{-1}^{1}p(x)^2dx}=\\sqrt{${T(np*np,3)}}`:`\\sqrt{${p.map(x=>TP(x,1)+'^2').join('+')}}`,
+  eB:I?`\\sqrt{\\int_{-1}^{1}q(x)^2dx}=\\sqrt{${T(nq*nq,3)}}`:`\\sqrt{${q.map(x=>TP(x,1)+'^2').join('+')}}`,
+  eD:I?'\\int_{-1}^{1}p(x)\\,q(x)\\,dx':p.map((x,i)=>`${TP(x,1)}\\cdot${TP(q[i],1)}`).join('+')})}
+else{const B=polBasis(ip),n=st.n,c=coords(p,B),pr=B.map(b=>ip(p,b)),Sn=B.slice(0,n+1).reduce((s,b,k)=>add(s,mul(c[k],b)),Array(DG).fill(0)),ON=gs(MONO,ip),best=ON.slice(0,n+1).reduce((s,o)=>add(s,mul(ip(p,o),o)),Array(DG).fill(0)),eT=Math.sqrt(Math.max(0,ip(sub(p,Sn),sub(p,Sn)))),eB=Math.sqrt(Math.max(0,ip(sub(p,best),sub(p,best))));
+ const fns=B.slice(0,n+1).map(b=>P_(b)),Y=yr([...fns,P_(p),P_(Sn)],-1,1,1.5),F=frame(R1,-1,1,Y[0],Y[1]);drawFrame(g,F,{sx:0.5});legend(g,F,[['p',C.ink,[5,4]],[`Sₙ: primi ${n+1} termini`,C.w]]);
+ fns.forEach((f,k)=>curve(g,F,f,KC(k),1.6));curve(g,F,P_(p),C.ink,2,[5,4]);curve(g,F,P_(Sn),C.w,3.2);
+ bars(g,R2,c.map((v,k)=>[{v,c:k<=n?al(C.w,.85):al(C.w,.2)},{v:pr[k],c:C.ink,mark:1}]),k=>'b'+sub_(k),{title:'cₖ (barre) e ⟨p, bₖ⟩ (rombi)',t:BT});
+ box.innerHTML=[`\\cw{p(x)}=${ptex(p)}`,`S_{${n}}(x)=${ptex(Sn)}`].map(t=>`<div>${K(t)}</div>`).join('');
+ const lab2=B.map((_,k)=>`b_{${k}}`),list=B.map((b,k)=>`<div style="color:${KC(k)}">${K(`b_{${k}}=${ptex(b,3)}`)}</div>`).join('');
+ h=`<p class="small" style="margin:0">${st.basis==='gs'?(st.prod==='int'?'Gram–Schmidt sui monomi (polinomi di Legendre normalizzati):':'Gram–Schmidt sui monomi:'):st.basis==='nrm'?'Monomi normalizzati:':'Monomi:'}</p><div style="font-size:14px">${list}</div>`
+ +baseOut({G:B.map(a=>B.map(b=>ip(a,b))),lab:lab2,isB:true,sym:'b',gen:`generano i polinomi di grado ${K('\\le5')}: ${K('b_k')} ha grado esattamente ${K('k')}`,w:'p',coord:coordOut('p',c,pr,lab2)});
+ $('#o-pol-app').innerHTML=eq(`\\nm{p-S_{${n}}}=${T(eT,3)}`)+eq(`\\text{migliore con grado}\\le${n}:\\ ${T(eB,3)}`)+`<p class="${close(eT,eB,1e-3)?'ok':'ko'}">${close(eT,eB,1e-3)?'Coincidono: con questa base troncare dà la migliore approssimazione.':'Non coincidono: con questa base troncare non dà la migliore approssimazione.'}</p>`;
+ let dm=1;if(st.prod==='int'){for(let j=1;j<=st.m;j++)dm*=j/(2*j-1);dm*=Math.sqrt(2/(2*st.m+1))}
+ $('#o-pol-inf').innerHTML=eq(`\\operatorname{dist}\\big(x^{${st.m}},\\ \\operatorname{span}\\{1,\\dots,x^{${st.m-1}}\\}\\big)=${T(dm,5)}>0`)+'<p class="small">Per ogni m la potenza xᵐ non è combinazione delle precedenti: nessun insieme finito genera tutti i polinomi.</p>'}
+cv._h=hs;$('#o-pol-'+st.view).innerHTML=h};
+Object.assign(ACT,{'pol:ex1':()=>{S.pol.p=[1,0,0,0,0,0];S.pol.q=[0,0,1,0,0,0]},'pol:ex2':()=>{S.pol.p=[0,1,0,0,0,0];S.pol.q=[0,0,1,0,0,0]},'pol:ex3':()=>{S.pol.p=[0,1,0,0,0,0];S.pol.q=[0,0,0,1,0,0]},'pol:ex0':()=>{S.pol.p=[0.5,-1,0,1,0,0];S.pol.q=[0,1,1.5,0,0,0]},'pol:mono':()=>{S.pol.basis='mono'},'pol:nrm':()=>{S.pol.basis='nrm'},'pol:gs':()=>{S.pol.basis='gs'}});
+
+/* ===================== Fourier ===================== */
+const wrap=x=>{let r=(x+PI)%(2*PI);if(r<0)r+=2*PI;return r-PI};
+const FUN=[['c0','1/√2 (costante)',x=>Math.SQRT1_2],['c1','cos x',Math.cos],['s1','sin x',Math.sin],['c2','cos 2x',x=>Math.cos(2*x)],['s2','sin 2x',x=>Math.sin(2*x)],['c3','cos 3x',x=>Math.cos(3*x)],['s3','sin 3x',x=>Math.sin(3*x)],['quadra','onda quadra',x=>{const r=wrap(x);return r>0?1:r<0?-1:0}],['dente','dente di sega',x=>wrap(x)/PI],['triang','onda triangolare',x=>1-2*Math.abs(wrap(x))/PI],['semi','semionda raddrizzata',x=>Math.max(Math.sin(x),0)],['parab','parabola periodica',x=>(wrap(x)/PI)**2],['rad','1/√|x| (energia infinita)',x=>Math.min(1/Math.sqrt(Math.abs(wrap(x))),40),1]];
+const FN=Object.fromEntries(FUN.map(f=>[f[0],f])),BK=['c0','c1','s1','c2','s2','c3','s3'],BL=['\\tfrac1{\\sqrt2}','\\cos x','\\sin x','\\cos 2x','\\sin 2x','\\cos 3x','\\sin 3x'];
+const NM=4096,XS=Array.from({length:NM},(_,i)=>-PI+(i+0.5)*2*PI/NM),fip=(f,g)=>{let s=0;for(const x of XS)s+=f(x)*g(x);return s*2/NM};
+const BAS=k=>k===0?(()=>Math.SQRT1_2):k%2?(x=>Math.cos((k+1)/2*x)):(x=>Math.sin(k/2*x));
+const FC={};const fcoef=key=>FC[key]||(FC[key]={c:Array.from({length:51},(_,k)=>fip(FN[key][2],BAS(k))),n2:FN[key][3]?Infinity:fip(FN[key][2],FN[key][2])});
+const FG=BK.map((_,i)=>BK.map((_,j)=>fip(BAS(i),BAS(j))));
+const pil=x=>{const k=Math.round(x/PI);return k===0?'0':k===1?'π':k===-1?'−π':(k<0?'−':'')+Math.abs(k)+'π'};
+D.fou=()=>{const st=S.fou,cv=$('#cv-fou'),{g,W,H}=setup(cv),f=FN[st.f][2],gg=FN[st.g][2];let h='';const nf=FN[st.f][1],ng=FN[st.g][1];
+if(st.view==='ops'){const r=x=>st.a*f(x)+st.b*gg(x),Y=yr([f,gg,r],-PI,PI,1.2),F=frame({x:0,y:0,w:W,h:H},-3*PI,3*PI,Y[0],Y[1]);drawFrame(g,F,{sx:PI,xf:pil});legend(g,F,[['f',C.u],['g',C.v],['a·f + b·g',C.w]]);curve(g,F,f,C.u,1.8);curve(g,F,gg,C.v,1.8);curve(g,F,r,C.w,3.2);
+ h=opsOut([`(a\\cu{f}+b\\cv{g})(x)=${T(st.a,1)}\\,\\cu{f(x)}+${T(st.b,1)}\\,\\cv{g(x)}`])+`<p class="small">f = ${nf}, g = ${ng}. La somma si fa punto per punto e ha ancora periodo 2π.</p>`}
+else if(st.view==='norm'){const pr=x=>f(x)*gg(x),Y=yr([f,gg,pr],-PI,PI,1.2),F=frame({x:0,y:0,w:W,h:H},-PI,PI,Y[0],Y[1]);drawFrame(g,F,{sx:PI/2,xf:x=>{const k=Math.round(2*x/PI);return k===0?'0':k%2?(k<0?'−':'')+(Math.abs(k)===1?'':Math.abs(k))+'π/2':pil(x)}});legend(g,F,[['f',C.u],['g',C.v],['f·g (area ∝ ⟨f,g⟩)',C.ink]]);curve(g,F,pr,C.ink,2.2,null,[al(C.w,.25),al(C.bad,.22)]);curve(g,F,f,C.u,1.6,[5,4]);curve(g,F,gg,C.v,1.6,[5,4]);
+ const outF=FN[st.f][3]||FN[st.g][3],d=outF?0:fip(f,gg),a2=FN[st.f][3]?Infinity:fip(f,f),b2=FN[st.g][3]?Infinity:fip(gg,gg);
+ h=normOut({A:'\\cu{f}',B:'\\cv{g}',a:'f',b:'g',nA:Math.sqrt(a2),nB:Math.sqrt(b2),d,tol:5e-4,eA:`\\sqrt{\\tfrac1\\pi\\int_{-\\pi}^{\\pi}f^2dx}=\\sqrt{${T(a2,3)}}`,eB:`\\sqrt{\\tfrac1\\pi\\int_{-\\pi}^{\\pi}g^2dx}=\\sqrt{${T(b2,3)}}`,eD:'\\tfrac1\\pi\\int_{-\\pi}^{\\pi}f\\,g\\,dx',out:outF?'Energia infinita: vicino a 0 il quadrato 1/|x| ha integrale infinito, quindi questa funzione non sta nello spazio (anche se ∫|f| è finito).':''})+energyBox([['f',a2],['g',b2]],true)}
+else{const{c,n2}=fcoef(st.f),N=st.N,K2=2*N,SN=x=>{let s=0;for(let k=0;k<=K2;k++)s+=c[k]*BAS(k)(x);return s};let cap=0;for(let k=0;k<=K2;k++)cap+=c[k]**2;const err=Math.sqrt(Math.max(0,n2-cap));
+ const R1={x:0,y:0,w:W,h:H*0.6},R2={x:0,y:H*0.6,w:W,h:H*0.4},Y=yr([f],-PI,PI,1.2),F=frame(R1,-2*PI,2*PI,Y[0]*1.15,Y[1]*1.15);drawFrame(g,F,{sx:PI,xf:pil});legend(g,F,[['f',C.ink],[`S${sub_(N)}: somma fino a n = ${N}`,C.w]]);curve(g,F,f,C.ink,1.6);curve(g,F,SN,C.w,3);
+ let m=0.2;for(let k=0;k<=50;k++)m=Math.max(m,Math.abs(c[k]));m*=1.2;const F2=frame(R2,-0.6,25.6,-m,m,{t:30});drawFrame(g,F2,{sx:1,xf:x=>x%5?'':String(x),title:'Coordinate: aₙ = ⟨f, cos nx⟩ (arancio), bₙ = ⟨f, sin nx⟩ (azzurro)'});
+ const bw=(F2.X(1)-F2.X(0))*0.32;for(let n=0;n<=25;n++){const ks=n===0?[[0,0]]:[[2*n-1,-1],[2*n,1]];for(const[k,o]of ks){const v=c[k],x=F2.X(n)+(n?o*bw*0.55:0)-bw/2,y=F2.Y(v),y0=F2.Y(0);g.fillStyle=al(k%2||k===0?C.b1:C.b2,n<=N?0.95:0.22);g.fillRect(x,Math.min(y,y0),bw,Math.max(1.5,Math.abs(y-y0)))}}
+ const show=[`c_0=${T(c[0],3)}`];for(let n=1;n<=3;n++)show.push(`a_{${n}}=${T(c[2*n-1],3)}`,`b_{${n}}=${T(c[2*n],3)}`);
+ h=baseOut({G:FG,lab:BL,isB:true,click:true,gen:`generano, ma solo al limite: ${K('\\nm{f-S_N}\\to0')}`,w:'f',coord:eq('\\cw{f}=c_0\\tfrac1{\\sqrt2}+\\sum_{n\\ge1}\\big(a_n\\cos nx+b_n\\sin nx\\big)')+eq('c_0=\\ip{f}{\\tfrac1{\\sqrt2}},\\quad a_n=\\ip{f}{\\cos nx},\\quad b_n=\\ip{f}{\\sin nx}')+eq(show.slice(0,4).join(',\\ '))+eq(show.slice(4).join(',\\ ')+',\\ \\dots')});
+ $('#o-fou-app').innerHTML=!isFinite(n2)?'<p class="ko">Energia infinita: i coefficienti esistono, ma Σ cₖ² diverge e ‖f − S_N‖ resta infinito. Le somme parziali non si avvicinano a f nel senso della norma.</p>':eq(`\\nm{f-S_{${N}}}=${T(err,3)}`)+`<p class="small" style="margin-bottom:0">Energia catturata: ${K(`\\sum c_k^2/\\nm{f}^2=${T(100*cap/n2,1)}\\%`)}</p><div class="bar"><i style="width:${clamp(100*cap/n2,0,100)}%"></i></div>`}
+$('#o-fou-'+st.view).innerHTML=h};
+
+/* ===================== ℓ² ===================== */
+const SEQ=[['inv','1/n',n=>1/n],['alt','(−1)ⁿ⁺¹/n',n=>(n%2?1:-1)/n],['geo','0,8ⁿ',n=>0.8**n],['inv2','1/n²',n=>1/(n*n)],['sinn','sin(n)/n',n=>Math.sin(n)/n],['imp','impulso e₃',n=>n===3?1:0],['sq','1/√n (non sta in ℓ²)',n=>1/Math.sqrt(n),1]];
+const SQ=Object.fromEntries(SEQ.map(s=>[s[0],s])),NB=200000,N2={};
+const sn2=key=>{if(SQ[key][3])return Infinity;if(N2[key]==null){const f=SQ[key][2];let s=0;for(let n=NB;n>=1;n--)s+=f(n)**2;N2[key]=s}return N2[key]};
+const sip=(a,b)=>{const f=SQ[a][2],g=SQ[b][2];let s=0;for(let n=NB;n>=1;n--)s+=f(n)*g(n);return s};
+function stems(g,F,f,n0,n1,c,off=0,w=2,r=3.5){g.save();g.strokeStyle=g.fillStyle=c;g.lineWidth=w;for(let n=n0;n<=n1;n++){const v=f(n),x=F.X(n+off);g.beginPath();g.moveTo(x,F.Y(0));g.lineTo(x,F.Y(v));g.stroke();g.beginPath();g.arc(x,F.Y(v),r,0,7);g.fill()}g.restore()}
+D.l2=()=>{const st=S.l2,cv=$('#cv-l2'),{g,W,H}=setup(cv),R={x:0,y:0,w:W,h:H},x=SQ[st.x][2],y=SQ[st.y][2];let h='';
+const rng=(fns,n1)=>{let lo=0,hi=0;for(const f of fns)for(let n=1;n<=n1;n++){const v=f(n);lo=Math.min(lo,v);hi=Math.max(hi,v)}const m=Math.max(hi,-lo,0.3)*1.15;return[lo<-0.02?-m:-0.1*m,m]};
+if(st.view==='ops'){const z=n=>st.a*x(n)+st.b*y(n),Y=rng([x,y,z],30),F=frame(R,0.3,30.7,Y[0],Y[1]);drawFrame(g,F,{sx:5,xf:v=>String(Math.round(v))});legend(g,F,[['x',C.u],['y',C.v],['a·x + b·y',C.w]]);stems(g,F,x,1,30,al(C.u,.8),-0.22,1.6,2.8);stems(g,F,y,1,30,al(C.v,.8),0.22,1.6,2.8);stems(g,F,z,1,30,C.w,0,2.6,4.2);txt(g,'n',F.Rr-6,F.Y(0)-12,C.mut,{f:'italic 14px '+MF});
+ h=opsOut([`(a\\cu{x}+b\\cv{y})_n=${T(st.a,1)}\\,\\cu{x_n}+${T(st.b,1)}\\,\\cv{y_n}`,`a\\cu{x}+b\\cv{y}=\\cw{(${[1,2,3,4].map(n=>T(z(n),3)).join(';\\,')};\\,\\dots)}`])+`<p class="small">x = ${SQ[st.x][1]}, y = ${SQ[st.y][1]}</p>`}
+else if(st.view==='norm'){const Nn=100,ps=f=>{let s=0;return Array.from({length:Nn},(_,i)=>s+=f(i+1)**2)},px=ps(x),py=ps(y),lx=sn2(st.x),ly=sn2(st.y);let m=Math.max(px[Nn-1],py[Nn-1],isFinite(lx)?lx:0,isFinite(ly)?ly:0,0.5)*1.15;const F=frame(R,0,Nn,0,m);drawFrame(g,F);legend(g,F,[['Σ xₙ² fino a N',C.u],['Σ yₙ² fino a N',C.v]]);
+ for(const[a,c,l]of[[px,C.u,lx],[py,C.v,ly]]){if(isFinite(l))seg(g,[F.L,F.Y(l)],[F.Rr,F.Y(l)],al(c,.6),1.2);g.save();g.strokeStyle=c;g.lineWidth=2.6;g.beginPath();a.forEach((v,i)=>{const X=F.X(i+1),Yv=F.Y(v);i?g.lineTo(X,Yv):g.moveTo(X,Yv)});g.stroke();g.restore();if(!isFinite(l))txt(g,'→ ∞',F.Rr-24,F.Y(a[Nn-1])-14,c,{f:'600 15px '+FONT})}
+ txt(g,'N',F.Rr-6,F.B-12,C.mut,{f:'italic 14px '+MF});
+ const out=!isFinite(lx)||!isFinite(ly);
+ h=normOut({A:'\\cu{x}',B:'\\cv{y}',a:'x',b:'y',nA:Math.sqrt(lx),nB:Math.sqrt(ly),d:out?0:sip(st.x,st.y),eA:`\\sqrt{\\textstyle\\sum_n x_n^2}=\\sqrt{${T(lx,4)}}`,eB:`\\sqrt{\\textstyle\\sum_n y_n^2}=\\sqrt{${T(ly,4)}}`,eD:'\\textstyle\\sum_n x_n\\,y_n',out:out?'Norma infinita: questa successione non appartiene a ℓ², anche se i suoi termini tendono a 0.':''})+energyBox([['x',lx],['y',ly]],false)}
+else{const N=st.N,n1=40,lx=sn2(st.x);let keep;if(st.mode==='primi')keep=new Set(Array.from({length:N},(_,i)=>i+1));else{const idx=Array.from({length:3000},(_,i)=>i+1).sort((a,b)=>Math.abs(x(b))-Math.abs(x(a)));keep=new Set(idx.slice(0,N))}
+ let kept=0;keep.forEach(n=>kept+=x(n)**2);const err=Math.sqrt(Math.max(0,lx-kept));
+ const Y=rng([x],n1),F=frame(R,0.3,n1+0.7,Y[0],Y[1]);drawFrame(g,F,{sx:5,xf:v=>String(Math.round(v))});legend(g,F,[['x',al(C.mut,.8)],[`approssimazione con ${N} termini`,C.w]]);stems(g,F,x,1,n1,al(C.mut,.45),0,1.4,2.6);stems(g,F,n=>keep.has(n)?x(n):0,1,n1,C.w,0,2.6,4);txt(g,'n',F.Rr-6,F.Y(0)-12,C.mut,{f:'italic 14px '+MF});
+ const G5=[...Array(5)].map((_,i)=>[...Array(5)].map((_,j)=>i===j?1:0));
+ h=baseOut({G:G5,lab:['e_1','e_2','e_3','e_4','e_5'],isB:true,gen:`generano ${K('\\ell^2')}, ma solo al limite`,w:'x',coord:eq('\\cw{x}=\\sum_{k\\ge1}x_k\\,e_k,\\qquad x_k=\\ip{x}{e_k}')+eq([1,2,3,4].map(k=>`\\ip{x}{e_{${k}}}=${T(x(k),3)}`).join(',\\ ')+',\\ \\dots')});
+ $('#o-l2-app').innerHTML=isFinite(lx)?eq(`\\nm{x-\\tilde x}=\\sqrt{\\text{energia scartata}}=${T(err,4)}`)+`<p class="small" style="margin-bottom:0">Energia tenuta: ${K(`${T(100*kept/lx,2)}\\%`)}</p><div class="bar"><i style="width:${clamp(100*kept/lx,0,100)}%"></i></div><p class="small">${st.x==='imp'?'L\'impulso è già una combinazione finita: e₃ stesso.':'Con un numero finito di termini x non si ottiene mai esattamente: serve il limite.'}</p>`:'<p class="ko">Questa successione ha energia infinita: non sta in ℓ².</p>'}
+$('#o-l2-'+st.view).innerHTML=h};
+
+/* ===================== wiring ===================== */
+const decs=s=>s<0.1?2:s<1?1:0;
+$$('.tx').forEach(e=>{try{katex.render(e.textContent,e,KO(e.classList.contains('d')||e.classList.contains('disp')))}catch(x){}});
+$$('.sl').forEach(el=>{const k=el.dataset.k,st=+el.dataset.step;el.innerHTML=`<label><span>${K(el.dataset.l)}</span><input type="range" min="${el.dataset.min}" max="${el.dataset.max}" step="${st}" aria-label="${el.dataset.l}"><output></output></label>`;const inp=el.querySelector('input'),o=el.querySelector('output');el._s=()=>{const v=get(k);inp.value=v;o.textContent=fmt(+v,decs(st))};inp.addEventListener('input',()=>{set(k,+inp.value);o.textContent=fmt(+inp.value,decs(st));redraw()})});
+$$('.vec').forEach(el=>{const k=el.dataset.k,v0=get(k),arr=Array.isArray(v0),n=arr?v0.length:1;el.innerHTML=`<span class="vl" style="color:var(--${el.dataset.c})">${K(el.dataset.l+'=')}</span>`+(arr?'<span class="pz">(</span>':'')+[...Array(n)].map((_,i)=>`<input type="text" inputmode="decimal" data-i="${i}" aria-label="${el.dataset.l}, componente ${i+1}">`).join(arr?'<span class="pz">;</span>':'')+(arr?'<span class="pz">)</span>':'');
+ const ins=[...el.querySelectorAll('input')];el._s=()=>{const v=get(k);ins.forEach((inp,i)=>{if(document.activeElement!==inp)inp.value=fs(arr?v[i]:v,3)})};
+ ins.forEach((inp,i)=>{inp.addEventListener('input',()=>{const x=parseFloat(inp.value.replace(',','.').replace('−','-'));if(!isFinite(x))return;const c=clamp(x,-10,10);if(arr)get(k)[i]=c;else set(k,c);redraw(true)});inp.addEventListener('blur',()=>el._s())})});
+const LISTS={FUN,SEQ};
+$$('select[data-k]').forEach(el=>{el.innerHTML=LISTS[el.dataset.list].map(f=>`<option value="${f[0]}">${f[1]}</option>`).join('');el._s=()=>{el.value=get(el.dataset.k)};el.addEventListener('change',()=>{set(el.dataset.k,el.value);syncAll();redraw()})});
+$$('input[type=checkbox][data-k]').forEach(el=>{el._s=()=>{el.checked=!!get(el.dataset.k)};el.addEventListener('change',()=>{set(el.dataset.k,el.checked?1:0);redraw()})});
+$$('.seg[data-k]').forEach(sg=>{const k=sg.dataset.k;sg._s=()=>sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(get(k))));sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(k,b.dataset.v);sg._s();applyShow();redraw()})});
+function applyShow(){$$('[data-show]').forEach(el=>{const[k,v]=el.dataset.show.split('=');el.hidden=!v.split('|').includes(String(get(k)))})}
+function syncAll(){$$('.sl,.vec,select[data-k],input[type=checkbox][data-k],.seg[data-k]').forEach(e=>e._s&&e._s());applyShow()}
+$$('a.tl').forEach(x=>x.addEventListener('click',()=>{S.teo.view='norm';syncAll();setTimeout(()=>{const e=$('#energia');if(e)e.scrollIntoView({block:'start'})},60)}));
+$$('[data-act]').forEach(b=>b.addEventListener('click',()=>{ACT[b.dataset.act]();syncAll();redraw()}));
+$$('canvas.dr').forEach(cv=>{let cur=null,bs=null,rt=null;const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]},near=(x,y)=>{let b=null,bd=24;for(const h of cv._h||[]){const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;b=h}}return b};
+ cv.addEventListener('pointerdown',e=>{const[x,y]=pos(e);cur=near(x,y);if(cur){bs=cur.begin?cur.begin(x,y):null;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';e.preventDefault()}else if(cv.dataset.rot){rt=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)}});
+ cv.addEventListener('pointermove',e=>{const[x,y]=pos(e);if(cur){cur.set(x,y,bs);redraw()}else if(rt){S.r3.yaw-=(e.clientX-rt[0])*0.01;S.r3.pitch=clamp(S.r3.pitch+(e.clientY-rt[1])*0.01,-0.3,1.45);rt=[e.clientX,e.clientY];redraw()}else cv.style.cursor=near(x,y)?'grab':(cv.dataset.rot?'move':'default')});
+ const up=()=>{cur=null;rt=null;cv.style.cursor='default'};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)});
+$('#cv-r3').addEventListener('wheel',e=>{e.preventDefault();S.r3.zoom=clamp(S.r3.zoom*Math.exp(-e.deltaY*0.001),0.5,2.5);redraw()},{passive:false});
+$('#o-fou-base').addEventListener('click',e=>{const td=e.target.closest('td[data-i]');if(!td)return;S.fou.f=BK[+td.dataset.i];S.fou.g=BK[+td.dataset.j];S.fou.view='norm';syncAll();redraw()});
+const TABS=['teo','r2','r3','r1','pol','fou','l2','sum'];let cur='teo';
+function redraw(typing){if(D[cur])D[cur]();if(!typing)$$('#t-'+cur+' .vec').forEach(e=>e._s())}
+function show(t){if(!TABS.includes(t))t='teo';cur=t;$$('.tab').forEach(s=>s.hidden=s.id!=='t-'+t);$$('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));redraw()}
+$$('nav button').forEach(b=>b.addEventListener('click',()=>{if(location.hash==='#'+b.dataset.tab)show(b.dataset.tab);else location.hash=b.dataset.tab}));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+colors();syncAll();show(location.hash.slice(1));
+const ro=new ResizeObserver(()=>redraw());$$('canvas').forEach(c=>ro.observe(c));
+new MutationObserver(()=>{colors();redraw()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{colors();redraw()});
+if(document.fonts)document.fonts.ready.then(()=>redraw());
+}
+</script>
+</body>
+</html>
